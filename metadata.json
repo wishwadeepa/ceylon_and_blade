@@ -1,0 +1,6 @@
+{
+  "name": "Ceylon & Blade",
+  "description": "Modern editorial barbershop and grooming studio in Colombo, Sri Lanka.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

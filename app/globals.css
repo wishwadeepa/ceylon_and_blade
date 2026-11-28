@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #f7f3ec;
+  --surface-paper: #ede6da;
+  --surface-stone: #e3d9c8;
+  --bg-espresso: #17120f;
+  --surface-roast: #231b16;
+  --surface-roast-elevated: #2c221c;
+  --accent-copper: #b85d32;
+  --accent-copper-hover: #9e4b24;
+  --accent-copper-soft: #d98258;
+  --ink-espresso: #1a1512;
+  --ink-muted: #62564e;
+  --ink-ivory: #f5efe6;
+  --ink-ivory-muted: #c2b8ae;
+  --rule-ivory: rgba(26, 21, 18, 0.12);
+  --rule-espresso: rgba(245, 239, 230, 0.14);
+}
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-ivory);
+  color: var(--ink-espresso);
+}
+
+body {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--bg-ivory);
+  color: var(--ink-espresso);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle editorial ambient drift for hero photography */
+@keyframes heroAmbientDrift {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.055) translate3d(-0.6%, -0.4%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+.hero-ambient-drift {
+  animation: heroAmbientDrift 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-ambient-drift {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Keyboard focus clarity across ivory & espresso sections */
+:focus-visible {
+  outline: 2px solid var(--accent-copper);
+  outline-offset: 3px;
+}
