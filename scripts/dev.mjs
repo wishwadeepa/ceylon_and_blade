@@ -55,10 +55,10 @@ if (!portInUse) {
   }
 }
 
-const nextBin = path.resolve(process.cwd(), 'node_modules', '.bin', 'next');
+const nextBin = path.resolve(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
 const child = spawn(
-  nextBin,
-  ['dev', '-p', port, '-H', hostname, ...passthroughArgs],
+  process.execPath,
+  [nextBin, 'dev', '-p', port, '-H', hostname, ...passthroughArgs],
   { stdio: 'inherit' }
 );
 
