@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, ShoppingBag } from 'lucide-react';
@@ -9,6 +9,7 @@ import type { ProductCategory } from '@/data/types';
 import { useBag } from '@/context/BagContext';
 import { formatLkr } from '@/data/siteConfig';
 import { ProductCard } from './ProductCard';
+import { useMobileCenterActive } from './useMobileCenterActive';
 
 type FilterValue = 'All' | ProductCategory;
 
@@ -16,6 +17,8 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 export function ShopCatalog() {
   const [activeCategory, setActiveCategory] = useState<FilterValue>('All');
+  const productGridRef = useRef<HTMLDivElement>(null);
+  const mobileActiveId = useMobileCenterActive(productGridRef, activeCategory);
   const prefersReducedMotion = useReducedMotion();
   const { totalCount, subtotalLkr, openDrawer } = useBag();
   const filters: FilterValue[] = ['All', ...productCategories];
@@ -99,11 +102,12 @@ export function ShopCatalog() {
       </div>
 
       {/* Product Grid */}
-      <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <div ref={productGridRef} className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {filteredProducts.map((product, index) => (
             <motion.div
               key={product.id}
+              data-center-active-id={product.id}
               layout={!prefersReducedMotion}
               initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -114,7 +118,7 @@ export function ShopCatalog() {
                 ease: EASE_EDITORIAL,
               }}
             >
-              <ProductCard product={product} />
+              <ProductCard product={product} scrollActive={mobileActiveId === product.id} />
             </motion.div>
           ))}
         </AnimatePresence>

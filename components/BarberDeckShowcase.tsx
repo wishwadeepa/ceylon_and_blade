@@ -5,11 +5,13 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { Scissors } from 'lucide-react';
 import { barbersData } from '@/data/barbers';
 import { ActionButton } from './ActionButton';
+import { useMobileCenterActive } from './useMobileCenterActive';
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 export function BarberDeckShowcase() {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const mobileActiveId = useMobileCenterActive(sectionRef);
   const prefersReducedMotion = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(false);
   const [activeId, setActiveId] = useState<string>(barbersData[0].id);
@@ -26,6 +28,10 @@ export function BarberDeckShowcase() {
     target: sectionRef,
     offset: ['start end', 'center center'],
   });
+
+  useEffect(() => {
+    if (mobileActiveId) setActiveId(mobileActiveId);
+  }, [mobileActiveId]);
 
   const enableDeck = isDesktop && !prefersReducedMotion;
 
@@ -52,6 +58,7 @@ export function BarberDeckShowcase() {
         return (
           <motion.article
             key={barber.id}
+            data-center-active-id={barber.id}
             style={motionStyle}
             onMouseEnter={() => setActiveId(barber.id)}
             onFocus={() => setActiveId(barber.id)}
