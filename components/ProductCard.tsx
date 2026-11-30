@@ -10,6 +10,7 @@ import { useBag } from '@/context/BagContext';
 interface ProductCardProps {
   product: ProductItem;
   showFullDescription?: boolean;
+  scrollActive?: boolean;
 }
 
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
@@ -17,12 +18,14 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 export function ProductCard({
   product,
   showFullDescription = true,
+  scrollActive = false,
 }: ProductCardProps) {
   const { addItem, openDrawer } = useBag();
   const [justAdded, setJustAdded] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [imgError, setImgError] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const isEngaged = hovered || scrollActive;
 
   const handleAdd = () => {
     addItem(product.id);
@@ -35,13 +38,14 @@ export function ProductCard({
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
       whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+      animate={{ y: !prefersReducedMotion && isEngaged ? -4 : 0 }}
       transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
       className="group relative flex h-full flex-col justify-between border-b border-[#1A1512]/12 pb-7 will-change-transform"
     >
       {!prefersReducedMotion && (
         <motion.span
           aria-hidden="true"
-          animate={{ scaleX: hovered ? 1 : 0 }}
+          animate={{ scaleX: isEngaged ? 1 : 0 }}
           transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
           className="pointer-events-none absolute right-0 -bottom-px left-0 h-px origin-left bg-[#B85D32]"
         />
@@ -74,7 +78,7 @@ export function ProductCard({
               animate={
                 prefersReducedMotion
                   ? undefined
-                  : { scale: hovered ? 1.045 : 1 }
+                  : { scale: isEngaged ? 1.045 : 1 }
               }
               transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
               className="h-full w-full object-cover will-change-transform"

@@ -4,6 +4,7 @@ import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { Minus, Plus } from 'lucide-react';
 import { SplitTextReveal } from './MotionPrimitives';
+import { useMobileCenterActive } from './useMobileCenterActive';
 
 const CLIENT_NOTES = [
   {
@@ -58,6 +59,7 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 export function ColomboNotesSection() {
   const notesRef = useRef<HTMLDivElement>(null);
+  const mobileActiveId = useMobileCenterActive(notesRef);
   const prefersReducedMotion = useReducedMotion();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -96,9 +98,15 @@ export function ColomboNotesSection() {
             {CLIENT_NOTES.map((note, idx) => (
               <motion.article
                 key={note.id}
+                data-center-active-id={note.id}
                 style={{
                   y: cardYs[idx],
-                  rotate: prefersReducedMotion ? 0 : note.rotate,
+                  rotate: prefersReducedMotion || mobileActiveId === note.id ? 0 : note.rotate,
+                }}
+                animate={{
+                  scale: !prefersReducedMotion && mobileActiveId === note.id ? 1.02 : 1,
+                  borderColor:
+                    mobileActiveId === note.id ? '#B85D32' : 'rgba(26, 21, 18, 0.15)',
                 }}
                 whileHover={prefersReducedMotion ? undefined : { rotate: 0, y: -4 }}
                 transition={{ duration: 0.3, ease: EASE_EDITORIAL }}

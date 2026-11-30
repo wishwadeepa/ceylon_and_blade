@@ -5,7 +5,7 @@ import { HeroSection } from '@/components/HeroSection';
 import { SectionHeading } from '@/components/SectionHeading';
 import { RevealBlock } from '@/components/RevealBlock';
 import { ActionButton } from '@/components/ActionButton';
-import { ProductCard } from '@/components/ProductCard';
+import { FeaturedProductGrid } from '@/components/FeaturedProductGrid';
 import { KineticScrollTrack } from '@/components/KineticScrollTrack';
 import { ScrollEthosSection } from '@/components/ScrollEthosSection';
 import { KineticBanner } from '@/components/KineticBanner';
@@ -129,13 +129,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
-            {featuredProducts.map((product, idx) => (
-              <RevealBlock key={product.id} delay={idx * 0.08}>
-                <ProductCard product={product} showFullDescription={false} />
-              </RevealBlock>
-            ))}
-          </div>
+          <FeaturedProductGrid products={featuredProducts} />
         </div>
       </section>
 
