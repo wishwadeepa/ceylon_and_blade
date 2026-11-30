@@ -80,7 +80,10 @@ export function KineticScrollTrack() {
               key={`${item.label}-${idx}`}
               className="flex shrink-0 items-center gap-5 sm:gap-7"
             >
-              <span className="font-display text-2xl font-medium tracking-[-0.025em] text-[#62564E] whitespace-nowrap sm:text-4xl">
+              <span
+                style={{ color: 'rgba(158, 75, 36, 0.2)' }}
+                className="font-display text-2xl font-medium tracking-[-0.025em] whitespace-nowrap sm:text-4xl"
+              >
                 {item.label}
               </span>
               <div className="h-16 w-24 overflow-hidden rounded-xl bg-[#231B16] shadow-[0_8px_20px_rgba(23,18,15,0.12)] sm:h-24 sm:w-36">

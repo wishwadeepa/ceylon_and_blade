@@ -33,7 +33,7 @@ const PILLARS = [
 export default function AboutPage() {
   return (
     <div className="bg-[#F7F3EC] text-[#1A1512]">
-      <section className="border-b border-[#1A1512]/12 py-12 sm:py-14">
+      <section className="border-b border-[#1A1512]/12 py-14 sm:py-16">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <SectionHeading
             as="h1"
@@ -43,7 +43,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-7">
@@ -60,10 +60,10 @@ export default function AboutPage() {
                 Three chairs, natural walnut, and unhurried focus.
               </h2>
               <p>
-                Ceylon &amp; Blade began with a simple frustration: men&rsquo;s grooming in Colombo was split between rushed express chains and loud, neon-lit parlours. We wanted a studio that felt closer to a bespoke tailor&rsquo;s fitting room.
+                We started Ceylon &amp; Blade to offer Colombo a calmer kind of barbering: considered cuts, personal service, and the ease of a tailor&rsquo;s fitting room.
               </p>
               <p>
-                Here, steel shears and matte clippers sit beside warm travertine counters and steamed eucalyptus linen. Whether you stop in before a morning meeting or unwind with a full Ceylon Ritual on Saturday afternoon, the pace remains calm and deliberate.
+                At Ward Place, warm materials and thoughtful rituals set an unhurried pace—from a quick trim before work to a full Ceylon Ritual.
               </p>
               <div className="pt-4">
                 <ActionButton href="/book" variant="copper" size="lg" withArrow>
@@ -75,7 +75,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-[#17120F] py-20 text-[#F5EFE6]">
+      <section className="bg-[#17120F] py-16 text-[#F5EFE6]">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <RevealBlock>
             <SectionHeading
@@ -105,7 +105,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-[#EDE6DA] py-16 sm:py-20">
+      <section className="bg-[#EDE6DA] py-16 sm:py-16">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-6">

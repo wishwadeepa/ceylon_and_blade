@@ -11,9 +11,9 @@ import { ScrollEthosSection } from '@/components/ScrollEthosSection';
 import { KineticBanner } from '@/components/KineticBanner';
 import { BarberDeckShowcase } from '@/components/BarberDeckShowcase';
 import { ServicesHoverStage } from '@/components/ServicesHoverStage';
-import { RitualCardFan } from '@/components/RitualCardFan';
+
 import { ColomboNotesSection } from '@/components/ColomboNotesSection';
-import { ExpandingCraftStrip } from '@/components/ExpandingCraftStrip';
+
 import { StudioSeal } from '@/components/StudioSeal';
 import { ParallaxFrame, ScrollRule } from '@/components/MotionPrimitives';
 import { editorialImages, salonConfig } from '@/data/siteConfig';
@@ -31,7 +31,7 @@ export default function HomePage() {
       <KineticScrollTrack />
 
       {/* 3. Studio Intro & Parallax Daylight Interior */}
-      <section id="studio-intro" className="bg-[#17120F] py-20 text-[#F5EFE6] lg:py-28">
+      <section id="studio-intro" className="bg-[#17120F] py-16 text-[#F5EFE6] lg:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
             <RevealBlock className="lg:col-span-6">
@@ -43,17 +43,17 @@ export default function HomePage() {
               />
               <ScrollRule tone="dark" className="mt-8" />
               <div className="flex items-center justify-between gap-6 pt-7">
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
                   <div>
                     <p className="font-mono text-2xl font-medium tabular-nums text-[#F5EFE6]">
-                      45–85m
+                      45–85 min
                     </p>
                     <p className="mt-1 text-xs text-[#C2B8AE]">
                       Unhurried chair sessions
                     </p>
                   </div>
                   <div>
-                    <p className="font-mono text-2xl font-medium tabular-nums text-[#F5EFE6]">
+                    <p className="whitespace-nowrap font-mono text-2xl font-medium tabular-nums text-[#F5EFE6]">
                       3 Chairs
                     </p>
                     <p className="mt-1 text-xs text-[#C2B8AE]">
@@ -88,8 +88,8 @@ export default function HomePage() {
       <ScrollEthosSection />
 
       {/* 5. Giant Horizontal Scroll Banner + Interactive Fanned Barber Deck */}
-      <KineticBanner text="MEET THE BARBERS · COLOMBO 07 · " />
-      <section className="bg-[#F7F3EC] py-16 lg:py-24">
+      <KineticBanner text="THE CRAFT OF A GOOD CUT · COLOMBO 07 · " />
+      <section className="bg-[#F7F3EC] py-14 lg:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <SectionHeading
@@ -110,17 +110,11 @@ export default function HomePage() {
       {/* 6. Interactive Services Stage with Floating Hover Photos */}
       <ServicesHoverStage />
 
-      {/* 7. 4-Card Fan & Flip Reveal ("Your Craft, Our Tradition") */}
-      <RitualCardFan />
-
       {/* 8. Drifting Client Notes + Split FAQ Accordion */}
       <ColomboNotesSection />
 
-      {/* 9. 6-Strip Expanding Craft Gallery */}
-      <ExpandingCraftStrip />
-
       {/* 10. Grooming Apothecary Preview (Soft Paper) */}
-      <section className="bg-[#EDE6DA] py-20 lg:py-24">
+      <section className="bg-[#EDE6DA] py-16 lg:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-6 pb-12 md:flex-row md:items-end">
             <SectionHeading
@@ -146,7 +140,7 @@ export default function HomePage() {
       </section>
 
       {/* 11. Location, Opening Hours & Final Booking CTA */}
-      <section className="bg-[#F7F3EC] py-20 lg:py-24">
+      <section className="bg-[#F7F3EC] py-16 lg:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <RevealBlock className="grid grid-cols-1 gap-10 rounded-xl border border-[#1A1512]/15 bg-[#EDE6DA]/45 p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">

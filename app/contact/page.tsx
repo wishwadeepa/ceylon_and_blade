@@ -15,13 +15,13 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="bg-[#F7F3EC] text-[#1A1512]">
-      <section className="border-b border-[#1A1512]/12 py-12 sm:py-14">
+      <section className="border-b border-[#1A1512]/12 py-14 sm:py-16">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
               as="h1"
-              title="Let's get to know."
-              description="Visit or reach us on a quiet tree-lined stretch of Ward Place in Cinnamon Gardens, Colombo 07. Studio channels and opening hours are below."
+              title="Visit the studio."
+              description="Find us on Ward Place in Cinnamon Gardens, Colombo 07. Call or message us with any questions."
             />
             <div className="shrink-0">
               <ActionButton href="/book" variant="copper" size="lg" withArrow>
@@ -32,7 +32,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             {/* Contact Channels & Hours */}

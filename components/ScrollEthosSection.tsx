@@ -278,7 +278,7 @@ export function ScrollEthosSection() {
           {/* Layer 2 (z-10): 3-Column Editorial Band with Counter-Diagonal Text Outside Images */}
           <div className="relative z-10 grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-8">
             {/* Left Kicker Shifted Lower Outside Left Image */}
-            <div className="relative z-10 text-center md:col-span-3 md:translate-y-24 md:text-left lg:translate-y-28 xl:translate-y-32">
+            <div className="relative z-10 text-right md:col-span-3 md:translate-y-24 md:text-left lg:translate-y-28 xl:translate-y-32">
               <p className="text-xs font-medium leading-relaxed tracking-[0.16em] uppercase text-[#9E4B24]">
                 Our Barbershop
               </p>
@@ -304,8 +304,8 @@ export function ScrollEthosSection() {
             </div>
 
             {/* Right Copper Uppercase Note Shifted Higher Outside Right Image */}
-            <div className="relative z-10 text-center md:col-span-3 md:-translate-y-24 md:text-right lg:-translate-y-28 xl:-translate-y-32">
-              <p className="mx-auto max-w-[24ch] text-xs font-medium leading-relaxed tracking-[0.16em] uppercase text-[#9E4B24] md:mx-0 md:ml-auto">
+            <div className="relative z-10 text-left md:col-span-3 md:-translate-y-24 md:text-right lg:-translate-y-28 xl:-translate-y-32">
+              <p className="max-w-[24ch] text-xs font-medium leading-relaxed tracking-[0.16em] uppercase text-[#9E4B24] md:ml-auto">
                 Haircuts, skin fades, and straight-razor shaves in Colombo.
               </p>
             </div>

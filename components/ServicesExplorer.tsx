@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { serviceCategories, servicesData } from '@/data/services';
 import type { ServiceCategory } from '@/data/types';
 import { ServiceRow } from './ServiceRow';
+import { useMobileCenterActive } from './useMobileCenterActive';
 
 type FilterValue = 'All' | ServiceCategory;
 
@@ -12,6 +13,8 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 export function ServicesExplorer() {
   const [activeCategory, setActiveCategory] = useState<FilterValue>('All');
+  const serviceListRef = useRef<HTMLDivElement>(null);
+  const mobileActiveId = useMobileCenterActive(serviceListRef, activeCategory);
   const prefersReducedMotion = useReducedMotion();
   const filters: FilterValue[] = ['All', ...serviceCategories];
 
@@ -55,11 +58,12 @@ export function ServicesExplorer() {
       </div>
 
       {/* Service Ledger Rows */}
-      <div className="mt-2">
+      <div ref={serviceListRef} className="mt-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {filteredServices.map((service, index) => (
             <motion.div
               key={service.id}
+              data-center-active-id={service.id}
               layout={!prefersReducedMotion}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -74,6 +78,8 @@ export function ServicesExplorer() {
                 service={service}
                 index={index}
                 showCategory={activeCategory === 'All'}
+                highlightOnHover
+                scrollActive={mobileActiveId === service.id}
               />
             </motion.div>
           ))}
