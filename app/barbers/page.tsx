@@ -42,13 +42,12 @@ const SPOTLIGHT_THEMES = [
 export default function BarbersPage() {
   return (
     <div className="bg-[#F7F3EC] text-[#1A1512]">
-      <section className="border-b border-[#1A1512]/12 py-16 sm:py-20">
+      <section className="border-b border-[#1A1512]/12 py-12 sm:py-14">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
               as="h1"
-              kicker="The Hands Behind The Chairs"
-              title="Meet the barbers."
+              title="Meet the Barbers."
               description="Three dedicated Sri Lankan barbers with decades of combined craft in scissor tailoring, skin fades, and straight-razor discipline."
             />
             <div className="shrink-0">
@@ -95,7 +94,7 @@ export default function BarbersPage() {
                     delay={0.08}
                     className="order-1 lg:order-2 lg:col-span-4"
                   >
-                    <div className="mx-auto aspect-[3/4] max-w-sm overflow-hidden bg-[#17120F] shadow-2xl">
+                    <div className="mx-auto aspect-[3/4] max-w-sm overflow-hidden rounded-xl bg-[#17120F] shadow-2xl">
                       <img
                         src={barber.portraitUrl}
                         alt={barber.portraitAlt}

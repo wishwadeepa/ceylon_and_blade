@@ -1,172 +1,314 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  AnimatePresence,
   motion,
   MotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useTransform,
 } from 'motion/react';
 
-const VALUES_LIST = [
-  'Bespoke',
-  'Precision',
-  'Patience',
-  'Discipline',
-  'Colombo',
+interface BarberChapter {
+  id: string;
+  title: string;
+  leftImg: string;
+  leftAlt: string;
+  rightImg: string;
+  rightAlt: string;
+  caption: string;
+}
+
+const BARBER_CHAPTERS: BarberChapter[] = [
+  {
+    id: 'haircuts',
+    title: 'Haircuts',
+    leftImg: '/images/cut_scissor_tailoring_1795958757279.jpg',
+    leftAlt: 'Barber layering hair with Japanese steel shears and comb',
+    rightImg: '/images/cut_long_sculpt_1795958759126.jpg',
+    rightAlt: 'Hand-layered medium haircut tailored for natural movement',
+    caption: '01 · Scissor Tailoring',
+  },
+  {
+    id: 'skin-fades',
+    title: 'Skin Fades',
+    leftImg: '/images/cut_skin_fade_1795958758553.jpg',
+    leftAlt: 'Clean zero skin fade and clipper contour work',
+    rightImg: '/images/cut_tapered_crop_1795958758007.jpg',
+    rightAlt: 'Textured crop with sharp tapered temple work',
+    caption: '02 · Precision Taper',
+  },
+  {
+    id: 'hot-towels',
+    title: 'Hot Towels',
+    leftImg: '/images/shave_hot_towel_1795958760013.jpg',
+    leftAlt: 'Traditional steamed hot-towel straight-razor shave',
+    rightImg: '/images/hero_barber_clippers_1795771806907.jpg',
+    rightAlt: 'Straight razor and barber preparation at the station',
+    caption: '03 · Straight-Razor Shave',
+  },
+  {
+    id: 'beard-craft',
+    title: 'Beard Craft',
+    leftImg: '/images/beard_matte_styling_1795958761115.jpg',
+    leftAlt: 'Sharply sculpted full beard and matte styling',
+    rightImg: '/images/barber_portrait_two_1795771807956.jpg',
+    rightAlt: 'Barber detailing beard proportions in the mirror',
+    caption: '04 · Beard Architecture',
+  },
+  {
+    id: 'barbershop',
+    title: 'Barbershop',
+    leftImg: '/images/editorial_shop_interior_1795771806772.jpg',
+    leftAlt: 'Leather barber chairs and walnut stations on Ward Place',
+    rightImg: '/images/barber_portrait_one_1795771807693.jpg',
+    rightAlt: 'Senior barber welcoming a client in Cinnamon Gardens',
+    caption: '05 · Ward Place Studio',
+  },
 ];
 
-// Positioned strictly in outer top/bottom corners with horizontal clearance outside the text grid
-const FLOATING_THUMBS = [
-  {
-    src: '/images/product_beard_oil_1795771835523.jpg',
-    alt: 'Amber glass cedarwood beard oil',
-    positionClass: 'top-4 left-0 xl:left-4',
-    sizeClass: 'w-24 lg:w-28 xl:w-36 aspect-[4/3]',
-    yRange: [30, -45] as [number, number],
-    rotateRange: [-5, 2] as [number, number],
-  },
-  {
-    src: '/images/product_horn_comb_1795771841917.jpg',
-    alt: 'Hand-carved horn comb and brass shears',
-    positionClass: 'top-4 right-0 xl:right-4',
-    sizeClass: 'w-24 lg:w-28 xl:w-36 aspect-[3/4]',
-    yRange: [45, -50] as [number, number],
-    rotateRange: [5, -2] as [number, number],
-  },
-  {
-    src: '/images/product_matte_clay_1795771835236.jpg',
-    alt: 'Matte volcanic clay jar',
-    positionClass: 'bottom-4 left-0 xl:left-6',
-    sizeClass: 'w-24 lg:w-28 xl:w-36 aspect-[4/3]',
-    yRange: [50, -30] as [number, number],
-    rotateRange: [4, -3] as [number, number],
-  },
-  {
-    src: '/images/product_salt_tonic_1795771837506.jpg',
-    alt: 'Sea salt grooming tonic bottle',
-    positionClass: 'bottom-4 right-0 xl:right-6',
-    sizeClass: 'w-24 lg:w-28 xl:w-36 aspect-[4/3]',
-    yRange: [40, -55] as [number, number],
-    rotateRange: [-4, 3] as [number, number],
-  },
-];
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
+const LINE_STEP_PX = 54;
 
-function ScrollWord({
-  word,
+function PinnedScrollLine({
+  chapter,
   index,
-  total,
-  progress,
+  activeIndex,
+  activeFloat,
+  prefersReducedMotion,
 }: {
-  word: string;
+  chapter: BarberChapter;
   index: number;
-  total: number;
-  progress: MotionValue<number>;
+  activeIndex: number;
+  activeFloat: MotionValue<number>;
+  prefersReducedMotion: boolean | null;
 }) {
-  const prefersReducedMotion = useReducedMotion();
-  const start = (index / total) * 0.62 + 0.1;
-  const peak = start + 0.14;
-  const end = Math.min(peak + 0.22, 0.98);
+  const isActive = activeIndex === index;
 
-  const opacity = useTransform(progress, [start, peak, end], [0.16, 1, 0.42]);
-  const x = useTransform(progress, [start, peak], [-12, 0]);
-
-  if (prefersReducedMotion) {
-    return (
-      <span className="block font-display text-[clamp(2.4rem,5.4vw,4.75rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-[#1A1512]">
-        {word}
-      </span>
-    );
-  }
+  // Swells larger than normal size as activeFloat passes this line's index
+  const scale = useTransform(
+    activeFloat,
+    [index - 2, index - 1, index, index + 1, index + 2],
+    [0.88, 0.98, 1.18, 0.98, 0.88]
+  );
+  const opacity = useTransform(
+    activeFloat,
+    [index - 2, index - 1, index, index + 1, index + 2],
+    [0.2, 0.48, 1, 0.48, 0.2]
+  );
 
   return (
-    <motion.span
-      style={{ opacity, x }}
-      className="block font-display text-[clamp(2.4rem,5.4vw,4.75rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-[#1A1512] will-change-transform"
-    >
-      {word}
-    </motion.span>
+    <div className="flex h-[54px] items-center justify-center">
+      {prefersReducedMotion ? (
+        <span
+          className={`block font-display text-[clamp(2rem,7.2vw,3.35rem)] font-semibold leading-[1.02] tracking-[-0.03em] ${
+            isActive ? 'text-[#1A1512]' : 'text-[#62564E]/60'
+          }`}
+        >
+          {chapter.title}
+        </span>
+      ) : (
+        <motion.span
+          style={{ scale, opacity }}
+          className={`block origin-center whitespace-nowrap font-display text-[clamp(2rem,7.2vw,3.35rem)] font-semibold leading-[1.02] tracking-[-0.03em] transition-colors duration-300 will-change-transform md:text-[clamp(2.15rem,3.6vw,3.35rem)] ${
+            isActive ? 'text-[#1A1512]' : 'text-[#62564E]'
+          }`}
+        >
+          {chapter.title}
+        </motion.span>
+      )}
+    </div>
   );
 }
 
-function FloatingThumb({
-  thumb,
-  progress,
+function FloatingStageCard({
+  activeId,
+  showImages,
+  side,
+  src,
+  alt,
+  className,
 }: {
-  thumb: (typeof FLOATING_THUMBS)[number];
-  progress: MotionValue<number>;
+  activeId: string;
+  showImages: boolean;
+  side: 'left' | 'right';
+  src: string;
+  alt: string;
+  className?: string;
 }) {
   const prefersReducedMotion = useReducedMotion();
-  const y = useTransform(
-    progress,
-    [0, 1],
-    prefersReducedMotion ? [0, 0] : thumb.yRange
-  );
-  const rotate = useTransform(
-    progress,
-    [0, 1],
-    prefersReducedMotion ? [0, 0] : thumb.rotateRange
-  );
+  const isLeft = side === 'left';
 
+  // 180deg halfway Y-axis spin: enters edge-on (-90deg), faces camera (0deg), exits opposite edge-on (+90deg)
   return (
-    <motion.div
-      style={{ y, rotate }}
-      className={`pointer-events-none hidden xl:block absolute z-0 overflow-hidden bg-[#231B16] shadow-[0_18px_40px_rgba(23,18,15,0.14)] will-change-transform ${thumb.positionClass} ${thumb.sizeClass}`}
+    <div
+      className={className}
+      style={{
+        perspective: '1100px',
+        transform: `rotate(${isLeft ? -3 : 3}deg)`,
+      }}
     >
-      <img
-        src={thumb.src}
-        alt={thumb.alt}
-        referrerPolicy="no-referrer"
-        loading="lazy"
-        className="h-full w-full object-cover"
-      />
-    </motion.div>
+      <AnimatePresence mode="wait">
+        {showImages && (
+          <motion.div
+            key={`${side}-${activeId}`}
+            initial={
+              prefersReducedMotion
+                ? false
+                : {
+                    rotateY: isLeft ? -90 : 90,
+                    opacity: 0,
+                    scale: 0.92,
+                  }
+            }
+            animate={{
+              rotateY: 0,
+              opacity: 1,
+              scale: 1,
+            }}
+            exit={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    rotateY: isLeft ? 90 : -90,
+                    opacity: 0,
+                    scale: 0.92,
+                  }
+            }
+            transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
+            style={{ transformStyle: 'preserve-3d' }}
+            className="overflow-hidden rounded-xl bg-[#231B16] shadow-[0_14px_36px_rgba(23,18,15,0.16)] will-change-transform"
+          >
+            <img
+              src={src}
+              alt={alt}
+              referrerPolicy="no-referrer"
+              className="aspect-[3/4] w-full object-cover"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
 export function ScrollEthosSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [showImages, setShowImages] = useState(false);
+
+  // Waits until section top reaches viewport top (fully visible), then scrubs through all lines before unpinning
   const { scrollYProgress } = useScroll({
     target: sectionRef,
-    offset: ['start 0.85', 'end 0.25'],
+    offset: ['start start', 'end end'],
   });
+
+  const maxIdx = BARBER_CHAPTERS.length - 1;
+  const activeFloat = useTransform(scrollYProgress, [0.06, 0.94], [0, maxIdx]);
+  const centerColumnY = useTransform(
+    activeFloat,
+    (v) => (maxIdx / 2 - v) * LINE_STEP_PX
+  );
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (prefersReducedMotion) return;
+    // Images only appear while actively scrolling through the pinned text lines (hidden on enter & exit)
+    const insideTextScroll = latest > 0.015 && latest < 0.97;
+    setShowImages((prev) => (prev === insideTextScroll ? prev : insideTextScroll));
+  });
+
+  useMotionValueEvent(activeFloat, 'change', (val) => {
+    const clamped = Math.max(0, Math.min(maxIdx, Math.round(val)));
+    setActiveIndex((prev) => (prev === clamped ? prev : clamped));
+  });
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setShowImages(true);
+      return;
+    }
+    const latest = scrollYProgress.get();
+    setShowImages(latest > 0.015 && latest < 0.97);
+  }, [prefersReducedMotion, scrollYProgress]);
+
+  const activeChapter = BARBER_CHAPTERS[activeIndex] ?? BARBER_CHAPTERS[0];
 
   return (
     <section
       ref={sectionRef}
-      aria-label="What we are built on"
-      className="relative overflow-hidden bg-[#F7F3EC] py-24 sm:py-32 lg:py-40"
+      aria-label="Our Barbershop Craft"
+      className={`relative overflow-x-clip bg-[#F7F3EC] ${
+        prefersReducedMotion ? 'py-24' : 'h-[280vh] sm:h-[300vh] md:h-[320vh]'
+      }`}
     >
-      <div className="relative mx-auto max-w-[1360px] px-5 sm:px-8">
-        {FLOATING_THUMBS.map((thumb) => (
-          <FloatingThumb key={thumb.alt} thumb={thumb} progress={scrollYProgress} />
-        ))}
-
-        {/* Centered Editorial Grid with Dedicated Lateral Gutters on Desktop */}
-        <div className="relative z-10 mx-auto grid max-w-[880px] grid-cols-1 items-center gap-8 py-6 md:grid-cols-12 xl:py-14">
-          <div className="md:col-span-3">
-            <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#9E4B24]">
-              What We&rsquo;re Built On
-            </p>
+      <div
+        className={
+          prefersReducedMotion
+            ? 'relative mx-auto max-w-[1280px] px-5 sm:px-8'
+            : 'sticky top-0 flex h-screen w-full items-center overflow-hidden pt-14'
+        }
+      >
+        <div className="relative mx-auto w-full max-w-[1280px] px-5 sm:px-8">
+          {/* Layer 1 (z-0): Matching Photos (Only visible while text is scrolling) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0"
+          >
+            <FloatingStageCard
+              activeId={activeChapter.id}
+              showImages={showImages}
+              side="left"
+              src={activeChapter.leftImg}
+              alt={activeChapter.leftAlt}
+              className="absolute -top-24 left-3 w-28 sm:-top-24 sm:left-8 sm:w-36 md:top-1/2 md:left-[10%] md:w-36 md:-translate-y-[74%] lg:left-[13%] lg:w-48 lg:-translate-y-[72%] xl:left-[15%] xl:w-56 xl:-translate-y-[70%]"
+            />
+            <FloatingStageCard
+              activeId={activeChapter.id}
+              showImages={showImages}
+              side="right"
+              src={activeChapter.rightImg}
+              alt={activeChapter.rightAlt}
+              className="absolute right-3 -bottom-24 w-28 sm:right-8 sm:-bottom-24 sm:w-36 md:top-1/2 md:right-[10%] md:bottom-auto md:w-36 md:-translate-y-[26%] lg:right-[13%] lg:w-48 lg:-translate-y-[28%] xl:right-[15%] xl:w-56 xl:-translate-y-[30%]"
+            />
           </div>
 
-          <div className="text-left md:col-span-6 md:text-center">
-            {VALUES_LIST.map((word, idx) => (
-              <ScrollWord
-                key={word}
-                word={word}
-                index={idx}
-                total={VALUES_LIST.length}
-                progress={scrollYProgress}
-              />
-            ))}
-          </div>
+          {/* Layer 2 (z-10): 3-Column Editorial Band with Counter-Diagonal Text Outside Images */}
+          <div className="relative z-10 grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-8">
+            {/* Left Kicker Shifted Lower Outside Left Image */}
+            <div className="relative z-10 text-center md:col-span-3 md:translate-y-24 md:text-left lg:translate-y-28 xl:translate-y-32">
+              <p className="text-xs font-medium leading-relaxed tracking-[0.16em] uppercase text-[#9E4B24]">
+                Our Barbershop
+              </p>
+            </div>
 
-          <div className="md:col-span-3 md:text-right">
-            <p className="text-xs leading-relaxed text-[#62564E] md:ml-auto md:max-w-[20ch]">
-              Unhurried appointments tailored to tropical humidity and natural form.
-            </p>
+            {/* Center Tightly Stacked Scrolling & Swelling Lines */}
+            <div className="relative z-20 overflow-visible py-4 text-center md:col-span-6">
+              <motion.div
+                style={prefersReducedMotion ? undefined : { y: centerColumnY }}
+                className="will-change-transform"
+              >
+                {BARBER_CHAPTERS.map((chapter, idx) => (
+                  <PinnedScrollLine
+                    key={chapter.id}
+                    chapter={chapter}
+                    index={idx}
+                    activeIndex={activeIndex}
+                    activeFloat={activeFloat}
+                    prefersReducedMotion={prefersReducedMotion}
+                  />
+                ))}
+              </motion.div>
+            </div>
+
+            {/* Right Copper Uppercase Note Shifted Higher Outside Right Image */}
+            <div className="relative z-10 text-center md:col-span-3 md:-translate-y-24 md:text-right lg:-translate-y-28 xl:-translate-y-32">
+              <p className="mx-auto max-w-[24ch] text-xs font-medium leading-relaxed tracking-[0.16em] uppercase text-[#9E4B24] md:mx-0 md:ml-auto">
+                Haircuts, skin fades, and straight-razor shaves in Colombo.
+              </p>
+            </div>
           </div>
         </div>
       </div>

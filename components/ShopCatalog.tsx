@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, ShoppingBag } from 'lucide-react';
 import { productCategories, productsData } from '@/data/products';
 import type { ProductCategory } from '@/data/types';
@@ -12,8 +12,11 @@ import { ProductCard } from './ProductCard';
 
 type FilterValue = 'All' | ProductCategory;
 
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
+
 export function ShopCatalog() {
   const [activeCategory, setActiveCategory] = useState<FilterValue>('All');
+  const prefersReducedMotion = useReducedMotion();
   const { totalCount, subtotalLkr, openDrawer } = useBag();
   const filters: FilterValue[] = ['All', ...productCategories];
 
@@ -48,7 +51,7 @@ export function ShopCatalog() {
                   <motion.span
                     layoutId="shop-filter-tab"
                     transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute inset-0 rounded-sm bg-[#17120F]"
+                    className="absolute inset-0 rounded-xl bg-[#17120F]"
                   />
                 )}
                 <span className="relative z-10">{category}</span>
@@ -61,7 +64,7 @@ export function ShopCatalog() {
           <button
             type="button"
             onClick={openDrawer}
-            className="inline-flex min-h-[42px] items-center justify-between gap-4 rounded-sm border border-[#1A1512]/20 bg-[#EDE6DA] px-4 py-2 text-xs font-medium text-[#1A1512] hover:border-[#B85D32] transition-colors cursor-pointer sm:justify-center"
+            className="inline-flex min-h-[42px] items-center justify-between gap-4 rounded-xl border border-[#1A1512]/20 bg-[#EDE6DA] px-4 py-2 text-xs font-medium text-[#1A1512] hover:border-[#B85D32] transition-colors cursor-pointer sm:justify-center"
           >
             <span className="inline-flex items-center gap-2">
               <ShoppingBag aria-hidden="true" className="h-3.5 w-3.5 text-[#9E4B24]" />
@@ -74,23 +77,47 @@ export function ShopCatalog() {
             )}
           </button>
 
-          {totalCount > 0 && (
-            <Link
-              href="/checkout"
-              className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-sm bg-[#B85D32] px-4 py-2 text-xs font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24]"
-            >
-              <span>Checkout</span>
-              <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
-            </Link>
-          )}
+          <AnimatePresence>
+            {totalCount > 0 && (
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+              >
+                <Link
+                  href="/checkout"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B85D32] px-4 py-2 text-xs font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24]"
+                >
+                  <span>Checkout</span>
+                  <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
       {/* Product Grid */}
       <div className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
+        <AnimatePresence mode="popLayout" initial={false}>
+          {filteredProducts.map((product, index) => (
+            <motion.div
+              key={product.id}
+              layout={!prefersReducedMotion}
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96 }}
+              transition={{
+                duration: 0.25,
+                delay: prefersReducedMotion ? 0 : Math.min(index * 0.03, 0.14),
+                ease: EASE_EDITORIAL,
+              }}
+            >
+              <ProductCard product={product} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   );

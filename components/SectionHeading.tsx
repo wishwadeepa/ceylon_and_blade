@@ -51,28 +51,49 @@ export function SectionHeading({
         </div>
       )}
 
-      <SplitTextReveal
-        as={Tag}
-        lines={[title]}
-        className={`font-semibold tracking-[-0.025em] leading-[1.1] ${
-          Tag === 'h1'
-            ? 'text-[clamp(2.15rem,4.2vw,3.75rem)]'
-            : 'text-[clamp(1.75rem,3vw,2.65rem)]'
-        } ${isDark ? 'text-[#F5EFE6]' : 'text-[#1A1512]'}`}
-      />
+      {Tag === 'h1' ? (
+        <>
+          <h1
+            className={`font-semibold text-[clamp(2.6rem,5.2vw,4.35rem)] tracking-[-0.03em] leading-[1.04] ${
+              isDark ? 'text-[#F5EFE6]' : 'text-[#1A1512]'
+            }`}
+          >
+            {title}
+          </h1>
+          {description && (
+            <p
+              className={`mt-4 text-base sm:text-[17px] leading-[1.6] max-w-[58ch] ${
+                align === 'center' ? 'mx-auto' : ''
+              } ${isDark ? 'text-[#C2B8AE]' : 'text-[#62564E]'}`}
+            >
+              {description}
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <SplitTextReveal
+            as={Tag}
+            lines={[title]}
+            className={`font-semibold text-[clamp(1.75rem,3vw,2.65rem)] tracking-[-0.025em] leading-[1.1] ${
+              isDark ? 'text-[#F5EFE6]' : 'text-[#1A1512]'
+            }`}
+          />
 
-      {description && (
-        <motion.p
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, delay: 0.12, ease: EASE_EDITORIAL }}
-          className={`mt-4 text-[15px] sm:text-base leading-[1.65] max-w-[62ch] ${
-            align === 'center' ? 'mx-auto' : ''
-          } ${isDark ? 'text-[#C2B8AE]' : 'text-[#62564E]'}`}
-        >
-          {description}
-        </motion.p>
+          {description && (
+            <motion.p
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.1, ease: EASE_EDITORIAL }}
+              className={`mt-4 text-[15px] sm:text-base leading-[1.65] max-w-[62ch] ${
+                align === 'center' ? 'mx-auto' : ''
+              } ${isDark ? 'text-[#C2B8AE]' : 'text-[#62564E]'}`}
+            >
+              {description}
+            </motion.p>
+          )}
+        </>
       )}
     </div>
   );

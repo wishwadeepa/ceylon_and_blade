@@ -1,7 +1,10 @@
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
+
+const require = createRequire(import.meta.url);
 
 const rawArgs = process.argv.slice(2);
 let port = '3000';
@@ -47,6 +50,14 @@ function isPortListening(portNum) {
   });
 }
 
+const nextBinFallback = path.resolve(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
+if (!fs.existsSync(nextBinFallback)) {
+  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  execFileSync(npmCmd, ['install', '--prefer-offline', '--no-audit', '--no-fund'], {
+    stdio: 'inherit',
+  });
+}
+
 const portInUse = await isPortListening(port);
 if (!portInUse) {
   const lockPath = path.resolve(process.cwd(), '.next', 'dev', 'lock');
@@ -55,10 +66,10 @@ if (!portInUse) {
   }
 }
 
-const nextBin = path.resolve(process.cwd(), 'node_modules', 'next', 'dist', 'bin', 'next');
+const nextEntry = require.resolve('next/dist/bin/next');
 const child = spawn(
   process.execPath,
-  [nextBin, 'dev', '-p', port, '-H', hostname, ...passthroughArgs],
+  [nextEntry, 'dev', '-p', port, '-H', hostname, ...passthroughArgs],
   { stdio: 'inherit' }
 );
 

@@ -19,7 +19,7 @@ export function SiteFooter() {
             <div className="mt-6">
               <Link
                 href="/book"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-sm bg-[#B85D32] px-5 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors duration-200 hover:bg-[#9E4B24]"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#B85D32] px-5 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors duration-200 hover:bg-[#9E4B24]"
               >
                 Book Appointment
               </Link>

@@ -72,7 +72,7 @@ export function BarberDeckShowcase() {
             <div>
               <div
                 data-cursor-label="Profile"
-                className="relative aspect-[3/4] w-full overflow-hidden bg-[#231B16]"
+                className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#231B16]"
               >
                 <motion.img
                   src={barber.portraitUrl}
@@ -97,7 +97,7 @@ export function BarberDeckShowcase() {
                       : { opacity: isActive ? 1 : 0 }
                   }
                   transition={{ duration: 0.25 }}
-                  className="pointer-events-none absolute inset-3 border border-[#F5EFE6]/30"
+                  className="pointer-events-none absolute inset-3 rounded-lg border border-[#F5EFE6]/30"
                 />
 
                 <motion.div

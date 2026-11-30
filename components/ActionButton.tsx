@@ -88,7 +88,7 @@ export function ActionButton(props: ActionButtonProps) {
   const baseClasses = [
     'group relative inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap shrink-0 overflow-hidden',
     'transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985]',
-    isGhost ? 'min-h-[36px] py-1 text-sm' : `${SIZE_CLASSES[size]} rounded-sm`,
+    isGhost ? 'min-h-[36px] py-1 text-sm' : `${SIZE_CLASSES[size]} rounded-xl`,
     VARIANT_CLASSES[variant],
     className,
   ]

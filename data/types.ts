@@ -97,6 +97,9 @@ export interface SalonConfig {
 
 export interface TimeSlot {
   time: string;
+  endTime: string;
+  availableWindowMinutes: number;
   period: 'Morning' | 'Afternoon' | 'Evening';
   available: boolean;
 }
+

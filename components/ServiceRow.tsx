@@ -118,7 +118,7 @@ export function ServiceRow({
           <Link
             href={`/book?service=${service.slug}`}
             aria-label={`Book ${service.name}`}
-            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985] ${
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985] ${
               isDark
                 ? 'border-[#F5EFE6]/25 text-[#F5EFE6] group-hover:border-[#B85D32] group-hover:bg-[#B85D32]'
                 : 'border-[#1A1512]/20 text-[#1A1512] group-hover:border-[#B85D32] group-hover:bg-[#B85D32] group-hover:text-[#F5EFE6]'

@@ -18,10 +18,14 @@ import {
 } from 'lucide-react';
 import { servicesData, serviceCategories } from '@/data/services';
 import { barbersData } from '@/data/barbers';
-import { getSampleTimeSlots, getUpcomingDateOptions } from '@/data/bookingSlots';
+import {
+  formatTimeRangeEnd,
+  getSampleTimeSlots,
+  getUpcomingDateOptions,
+} from '@/data/bookingSlots';
 import { formatLkr, salonConfig } from '@/data/siteConfig';
 
-type StepNumber = 1 | 2 | 3 | 4 | 5 | 6;
+type StepNumber = 1 | 2 | 3 | 4 | 5;
 
 interface CustomerDetails {
   name: string;
@@ -43,10 +47,9 @@ interface FieldErrors {
 const STEP_LABELS: Array<{ step: StepNumber; label: string }> = [
   { step: 1, label: 'Services' },
   { step: 2, label: 'Barber' },
-  { step: 3, label: 'Date' },
-  { step: 4, label: 'Time' },
-  { step: 5, label: 'Details' },
-  { step: 6, label: 'Confirm' },
+  { step: 3, label: 'Date & Time' },
+  { step: 4, label: 'Details' },
+  { step: 5, label: 'Confirm' },
 ];
 
 export function BookingWizard() {
@@ -118,24 +121,59 @@ export function BookingWizard() {
     [selectedBarberId]
   );
 
+  const effectiveDuration = Math.max(totalDuration, 20);
+
   const dateOptions = useMemo(
     () => getUpcomingDateOptions(selectedBarber, 14),
     [selectedBarber]
   );
 
-  // Clear selected date/time if changing barber makes the previously picked date unavailable
+  const dateOpenCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const d of dateOptions) {
+      if (d.isClosedDay || !d.hasBarberAvailability) {
+        counts[d.isoDate] = 0;
+      } else {
+        counts[d.isoDate] = getSampleTimeSlots(
+          d.isoDate,
+          selectedBarberId,
+          effectiveDuration
+        ).length;
+      }
+    }
+    return counts;
+  }, [dateOptions, selectedBarberId, effectiveDuration]);
+
+  // Clear selected date/time if changing barber or services leaves no fitting window on that date
   useEffect(() => {
     if (!selectedDate) return;
     const match = dateOptions.find((d) => d.isoDate === selectedDate);
-    if (!match || match.isClosedDay || !match.hasBarberAvailability) {
+    const openCount = dateOpenCounts[selectedDate] ?? 0;
+    if (!match || match.isClosedDay || !match.hasBarberAvailability || openCount === 0) {
       setSelectedDate('');
       setSelectedTime('');
     }
-  }, [dateOptions, selectedDate]);
+  }, [dateOptions, dateOpenCounts, selectedDate]);
 
   const timeSlots = useMemo(
-    () => getSampleTimeSlots(selectedDate, selectedBarberId),
-    [selectedDate, selectedBarberId]
+    () => getSampleTimeSlots(selectedDate, selectedBarberId, effectiveDuration),
+    [selectedDate, selectedBarberId, effectiveDuration]
+  );
+
+  // Clear selected time if changing barber or service duration makes the chosen start time too short
+  useEffect(() => {
+    if (!selectedTime) return;
+    const slotMatch = timeSlots.find((slot) => slot.time === selectedTime && slot.available);
+    if (!slotMatch) {
+      setSelectedTime('');
+    }
+  }, [timeSlots, selectedTime]);
+
+  const availableSlotsCount = timeSlots.length;
+
+  const selectedEndTime = useMemo(
+    () => (selectedTime ? formatTimeRangeEnd(selectedTime, effectiveDuration) : ''),
+    [selectedTime, effectiveDuration]
   );
 
   const selectedDateMeta = useMemo(
@@ -200,7 +238,11 @@ export function BookingWizard() {
 
     if (step === 3) {
       if (!selectedDate) {
-        setErrors({ date: 'Please select an open studio date.' });
+        setErrors({ date: 'Please select an open studio date first.' });
+        return;
+      }
+      if (!selectedTime) {
+        setErrors({ time: 'Please select an available appointment time for this date.' });
         return;
       }
       goToStep(4);
@@ -208,21 +250,12 @@ export function BookingWizard() {
     }
 
     if (step === 4) {
-      if (!selectedTime) {
-        setErrors({ time: 'Please select an available appointment time.' });
-        return;
-      }
-      goToStep(5);
-      return;
-    }
-
-    if (step === 5) {
       const customerErrors = validateCustomerFields();
       if (Object.keys(customerErrors).length > 0) {
         setErrors(customerErrors);
         return;
       }
-      goToStep(6);
+      goToStep(5);
     }
   };
 
@@ -273,10 +306,10 @@ export function BookingWizard() {
         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="border border-[#1A1512]/15 bg-[#EDE6DA] p-6 sm:p-10"
+        className="rounded-xl border border-[#1A1512]/15 bg-[#EDE6DA] p-6 sm:p-10"
       >
         {/* Clear Demo Banner */}
-        <div className="mb-8 flex flex-col gap-3 border border-[#9E4B24]/35 bg-[#F7F3EC] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-8 flex flex-col gap-3 rounded-lg border border-[#9E4B24]/35 bg-[#F7F3EC] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
             <CheckCircle2
               aria-hidden="true"
@@ -324,7 +357,7 @@ export function BookingWizard() {
               <div className="flex justify-between gap-4 border-b border-[#1A1512]/10 pb-2.5">
                 <dt className="text-[#62564E]">Time</dt>
                 <dd className="font-mono text-xs tabular-nums text-[#1A1512]">
-                  {selectedTime}
+                  {selectedTime} – {selectedEndTime}
                 </dd>
               </div>
               <div className="flex justify-between gap-4 border-b border-[#1A1512]/10 pb-2.5">
@@ -371,13 +404,13 @@ export function BookingWizard() {
           <button
             type="button"
             onClick={handleStartOver}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-sm bg-[#B85D32] px-6 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#B85D32] px-6 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24] cursor-pointer"
           >
             Book Another Demo Appointment
           </button>
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-sm border border-[#1A1512]/25 px-6 py-2.5 text-sm font-medium text-[#1A1512] transition-colors hover:border-[#1A1512]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#1A1512]/25 px-6 py-2.5 text-sm font-medium text-[#1A1512] transition-colors hover:border-[#1A1512]"
           >
             Return Home
           </Link>
@@ -388,24 +421,24 @@ export function BookingWizard() {
 
   return (
     <div>
-      {/* 6-Step Progress Rail */}
+      {/* 5-Step Progress Rail */}
       <nav aria-label="Booking progress" className="mb-10 border-b border-[#1A1512]/12 pb-6">
-        <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
           {STEP_LABELS.map((item) => {
             const isCurrent = step === item.step;
             const isCompleted = item.step < step;
             const isReachable = item.step <= maxReachedStep;
 
             return (
-              <li key={item.step}>
+              <li key={item.step} className="last:col-span-2 sm:last:col-span-1">
                 <button
                   type="button"
                   disabled={!isReachable}
                   onClick={() => isReachable && goToStep(item.step)}
                   aria-current={isCurrent ? 'step' : undefined}
-                  className={`relative flex w-full min-h-[48px] flex-col items-start justify-center rounded-sm border px-3 py-2 text-left transition-colors ${
+                  className={`relative flex w-full min-h-[48px] flex-col items-start justify-center overflow-hidden rounded-xl border px-3 py-2 text-left transition-colors ${
                     isCurrent
-                      ? 'border-[#17120F] bg-[#17120F] text-[#F5EFE6]'
+                      ? 'border-[#17120F] text-[#F5EFE6]'
                       : isCompleted
                         ? 'border-[#B85D32]/40 bg-[#EDE6DA] text-[#1A1512] hover:border-[#B85D32] cursor-pointer'
                         : isReachable
@@ -413,13 +446,21 @@ export function BookingWizard() {
                           : 'border-[#1A1512]/10 bg-transparent text-[#62564E]/60 cursor-not-allowed'
                   }`}
                 >
-                  <span className="flex w-full items-center justify-between font-mono text-[11px] tabular-nums">
+                  {isCurrent && (
+                    <motion.span
+                      layoutId={prefersReducedMotion ? undefined : 'booking-step-pill'}
+                      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#17120F]"
+                    />
+                  )}
+                  <span className="relative z-10 flex w-full items-center justify-between font-mono text-[11px] tabular-nums">
                     <span>0{item.step}</span>
                     {isCompleted && (
                       <Check aria-hidden="true" className="h-3 w-3 text-[#9E4B24]" />
                     )}
                   </span>
-                  <span className="mt-0.5 text-xs font-medium">{item.label}</span>
+                  <span className="relative z-10 mt-0.5 text-xs font-medium">{item.label}</span>
                 </button>
               </li>
             );
@@ -451,7 +492,7 @@ export function BookingWizard() {
                   {errors.services && (
                     <div
                       role="alert"
-                      className="mt-4 flex items-center gap-2 border border-[#B85D32] bg-[#B85D32]/10 px-4 py-3 text-sm text-[#8B3B16]"
+                      className="mt-4 flex items-center gap-2 rounded-lg border border-[#B85D32] bg-[#B85D32]/10 px-4 py-3 text-sm text-[#8B3B16]"
                     >
                       <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
                       <span>{errors.services}</span>
@@ -475,7 +516,7 @@ export function BookingWizard() {
                                   type="button"
                                   aria-pressed={isSelected}
                                   onClick={() => toggleService(svc.id)}
-                                  className={`flex w-full items-start justify-between gap-4 py-4 px-3 text-left transition-colors cursor-pointer ${
+                                  className={`flex w-full items-start justify-between gap-4 rounded-lg py-4 px-3 text-left transition-colors cursor-pointer ${
                                     isSelected
                                       ? 'bg-[#EDE6DA]'
                                       : 'hover:bg-[#EDE6DA]/55'
@@ -484,13 +525,30 @@ export function BookingWizard() {
                                   <div className="flex items-start gap-3.5">
                                     <span
                                       aria-hidden="true"
-                                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border transition-colors ${
+                                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
                                         isSelected
                                           ? 'border-[#B85D32] bg-[#B85D32] text-[#F5EFE6]'
                                           : 'border-[#1A1512]/30 bg-transparent'
                                       }`}
                                     >
-                                      {isSelected && <Check className="h-3.5 w-3.5" />}
+                                      {isSelected && (
+                                        <motion.span
+                                          initial={
+                                            prefersReducedMotion
+                                              ? false
+                                              : { scale: 0.45, opacity: 0 }
+                                          }
+                                          animate={{ scale: 1, opacity: 1 }}
+                                          transition={{
+                                            type: 'spring',
+                                            stiffness: 460,
+                                            damping: 22,
+                                          }}
+                                          className="inline-flex items-center justify-center"
+                                        >
+                                          <Check className="h-3.5 w-3.5" />
+                                        </motion.span>
+                                      )}
                                     </span>
                                     <div>
                                       <p className="font-display text-base font-semibold text-[#1A1512]">
@@ -538,7 +596,7 @@ export function BookingWizard() {
                   {errors.barber && (
                     <div
                       role="alert"
-                      className="mt-4 flex items-center gap-2 border border-[#B85D32] bg-[#B85D32]/10 px-4 py-3 text-sm text-[#8B3B16]"
+                      className="mt-4 flex items-center gap-2 rounded-lg border border-[#B85D32] bg-[#B85D32]/10 px-4 py-3 text-sm text-[#8B3B16]"
                     >
                       <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
                       <span>{errors.barber}</span>
@@ -554,7 +612,7 @@ export function BookingWizard() {
                         setSelectedBarberId('any');
                         setErrors((prev) => ({ ...prev, barber: undefined }));
                       }}
-                      className={`flex min-h-[120px] flex-col justify-between border p-5 text-left transition-all cursor-pointer sm:col-span-2 ${
+                      className={`flex min-h-[120px] flex-col justify-between rounded-xl border p-5 text-left transition-all cursor-pointer sm:col-span-2 ${
                         selectedBarberId === 'any'
                           ? 'border-[#B85D32] bg-[#EDE6DA]'
                           : 'border-[#1A1512]/15 bg-transparent hover:border-[#1A1512]/40'
@@ -562,7 +620,7 @@ export function BookingWizard() {
                     >
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-start gap-3.5">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#17120F] text-[#F5EFE6]">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#17120F] text-[#F5EFE6]">
                             <Scissors aria-hidden="true" className="h-5 w-5" />
                           </div>
                           <div>
@@ -595,7 +653,7 @@ export function BookingWizard() {
                             setSelectedBarberId(barber.id);
                             setErrors((prev) => ({ ...prev, barber: undefined }));
                           }}
-                          className={`flex flex-col justify-between border p-4 text-left transition-all cursor-pointer ${
+                          className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all cursor-pointer ${
                             isSelected
                               ? 'border-[#B85D32] bg-[#EDE6DA]'
                               : 'border-[#1A1512]/15 bg-transparent hover:border-[#1A1512]/40'
@@ -606,7 +664,7 @@ export function BookingWizard() {
                               src={barber.portraitUrl}
                               alt={barber.portraitAlt}
                               referrerPolicy="no-referrer"
-                              className="h-16 w-14 shrink-0 bg-[#231B16] object-cover object-top"
+                              className="h-16 w-14 shrink-0 rounded-xl bg-[#231B16] object-cover object-top"
                             />
                             <div className="flex-1">
                               <div className="flex items-baseline justify-between gap-2">
@@ -641,155 +699,260 @@ export function BookingWizard() {
                 </div>
               )}
 
-              {/* STEP 3: CHOOSE DATE */}
+              {/* STEP 3: CHOOSE DATE & TIME */}
               {step === 3 && (
                 <div>
                   <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#1A1512]">
-                    3. Select a date
+                    3. Select a date & time
                   </h2>
                   <p className="mt-1.5 text-sm text-[#62564E]">
-                    Showing the next 14 days for{' '}
+                    Showing dates and start times with at least{' '}
+                    <span className="font-mono font-medium tabular-nums text-[#1A1512]">
+                      {totalDuration} min
+                    </span>{' '}
+                    free for{' '}
                     <span className="font-medium text-[#1A1512]">
                       {selectedBarber ? selectedBarber.name : 'Any available barber'}
                     </span>
-                    . The studio is closed on Mondays.
+                    . Closed on Mondays.
                   </p>
 
                   {errors.date && (
                     <div
                       role="alert"
-                      className="mt-4 flex items-center gap-2 border border-[#B85D32] bg-[#B85D32]/10 px-4 py-3 text-sm text-[#8B3B16]"
+                      className="mt-4 flex items-center gap-2 rounded-lg border border-[#B85D32] bg-[#B85D32]/10 px-4 py-3 text-sm text-[#8B3B16]"
                     >
                       <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
                       <span>{errors.date}</span>
                     </div>
                   )}
 
-                  <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
-                    {dateOptions.map((d) => {
-                      const disabled = d.isClosedDay || !d.hasBarberAvailability;
-                      const isSelected = selectedDate === d.isoDate;
+                  <div className="mt-6">
+                    <div className="mb-3 flex items-center justify-between">
+                      <h3 className="text-xs font-semibold tracking-[0.14em] uppercase text-[#62564E]">
+                        Step A · Studio Date
+                      </h3>
+                      {selectedDateMeta && (
+                        <span className="font-mono text-xs tabular-nums text-[#9E4B24]">
+                          {selectedDateMeta.fullLabel}
+                        </span>
+                      )}
+                    </div>
 
-                      return (
-                        <button
-                          key={d.isoDate}
-                          type="button"
-                          disabled={disabled}
-                          aria-pressed={isSelected}
-                          onClick={() => {
-                            setSelectedDate(d.isoDate);
-                            setSelectedTime('');
-                            setErrors((prev) => ({ ...prev, date: undefined }));
-                          }}
-                          className={`flex min-h-[92px] flex-col justify-between border p-3.5 text-left transition-all ${
-                            disabled
-                              ? 'border-[#1A1512]/10 bg-[#EDE6DA]/40 text-[#62564E]/55 cursor-not-allowed'
-                              : isSelected
-                                ? 'border-[#B85D32] bg-[#17120F] text-[#F5EFE6] cursor-pointer'
-                                : 'border-[#1A1512]/18 bg-transparent text-[#1A1512] hover:border-[#B85D32] cursor-pointer'
-                          }`}
-                        >
-                          <span className="text-xs font-medium">{d.weekdayShort}</span>
-                          <span className="font-display text-2xl font-semibold tabular-nums">
-                            {d.dayNumber}
-                          </span>
-                          <span className="text-[11px]">
-                            {d.isClosedDay
-                              ? 'Closed'
-                              : !d.hasBarberAvailability
-                                ? 'Off duty'
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
+                      {dateOptions.map((d) => {
+                        const dayOpenCount = dateOpenCounts[d.isoDate] ?? 0;
+                        const disabled =
+                          d.isClosedDay || !d.hasBarberAvailability || dayOpenCount === 0;
+                        const isSelected = selectedDate === d.isoDate;
+
+                        return (
+                          <button
+                            key={d.isoDate}
+                            type="button"
+                            disabled={disabled}
+                            aria-pressed={isSelected}
+                            onClick={() => {
+                              setSelectedDate(d.isoDate);
+                              setSelectedTime('');
+                              setErrors((prev) => ({
+                                ...prev,
+                                date: undefined,
+                                time: undefined,
+                              }));
+                            }}
+                            className={`flex min-h-[96px] flex-col justify-between rounded-lg border p-3.5 text-left transition-all ${
+                              disabled
+                                ? 'border-[#1A1512]/10 bg-[#EDE6DA]/40 text-[#62564E]/55 cursor-not-allowed'
                                 : isSelected
-                                  ? 'Selected'
-                                  : d.monthShort}
+                                  ? 'border-[#B85D32] bg-[#17120F] text-[#F5EFE6] cursor-pointer'
+                                  : 'border-[#1A1512]/18 bg-transparent text-[#1A1512] hover:border-[#B85D32] cursor-pointer'
+                            }`}
+                          >
+                            <div className="flex w-full items-center justify-between gap-1">
+                              <span className="text-xs font-medium">{d.weekdayShort}</span>
+                              <span
+                                className={`text-[11px] ${
+                                  isSelected ? 'text-[#F5EFE6]/70' : 'text-[#62564E]'
+                                }`}
+                              >
+                                {d.monthShort}
+                              </span>
+                            </div>
+                            <span className="font-display text-2xl font-semibold tabular-nums">
+                              {d.dayNumber}
+                            </span>
+                            <span
+                              className={`font-mono text-[11px] tabular-nums ${
+                                disabled
+                                  ? 'text-[#62564E]/70'
+                                  : isSelected
+                                    ? 'text-[#D98258]'
+                                    : 'text-[#9E4B24]'
+                              }`}
+                            >
+                              {d.isClosedDay
+                                ? 'Closed'
+                                : !d.hasBarberAvailability
+                                  ? 'Off duty'
+                                  : dayOpenCount === 0
+                                    ? `No ${totalDuration}m`
+                                    : `${dayOpenCount} open`}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Step B: Available Time Slots revealed once a date is selected */}
+                  <div className="mt-8 border-t border-[#1A1512]/12 pt-7">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-xs font-semibold tracking-[0.14em] uppercase text-[#62564E]">
+                        Step B · Available {totalDuration}-Min Start Times
+                      </h3>
+                      {selectedDateMeta && (
+                        <span className="font-mono text-xs tabular-nums text-[#62564E]">
+                          {availableSlotsCount} open {availableSlotsCount === 1 ? 'window' : 'windows'}
+                        </span>
+                      )}
+                    </div>
+
+                    {errors.time && (
+                      <div
+                        role="alert"
+                        className="mt-4 flex items-center gap-2 rounded-lg border border-[#B85D32] bg-[#B85D32]/10 px-4 py-3 text-sm text-[#8B3B16]"
+                      >
+                        <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
+                        <span>{errors.time}</span>
+                      </div>
+                    )}
+
+                    {!selectedDate ? (
+                      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-dashed border-[#1A1512]/20 bg-[#EDE6DA]/40 px-5 py-6 text-sm text-[#62564E] sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-3">
+                          <Clock aria-hidden="true" className="h-4 w-4 shrink-0 text-[#9E4B24]" />
+                          <span>
+                            {Object.values(dateOpenCounts).every((c) => c === 0) ? (
+                              <>
+                                No single {totalDuration}-minute unbroken window is free in the next 14 days for this chair.
+                              </>
+                            ) : (
+                              <>
+                                Select an open date above to view available {totalDuration}-minute windows for{' '}
+                                <strong className="font-medium text-[#1A1512]">
+                                  {selectedBarber ? selectedBarber.name : 'any available barber'}
+                                </strong>
+                                .
+                              </>
+                            )}
                           </span>
-                        </button>
-                      );
-                    })}
+                        </div>
+                        {Object.values(dateOpenCounts).every((c) => c === 0) && (
+                          <button
+                            type="button"
+                            onClick={() => goToStep(1)}
+                            className="shrink-0 text-xs font-medium text-[#9E4B24] underline underline-offset-4 hover:text-[#1A1512] cursor-pointer"
+                          >
+                            Adjust services
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <motion.div
+                        key={`${selectedDate}-${selectedBarberId}-${effectiveDuration}`}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                        className="mt-5 space-y-6"
+                      >
+                        {availableSlotsCount === 0 ? (
+                          <div className="rounded-xl border border-[#B85D32]/35 bg-[#EDE6DA]/60 px-5 py-5 text-sm text-[#62564E]">
+                            No continuous {totalDuration}-minute window is open on{' '}
+                            <strong className="font-medium text-[#1A1512]">
+                              {selectedDateMeta?.fullLabel}
+                            </strong>
+                            . Please choose another date above.
+                          </div>
+                        ) : (
+                          (['Morning', 'Afternoon', 'Evening'] as const).map((period) => {
+                            const periodSlots = timeSlots.filter((slot) => slot.period === period);
+                            if (periodSlots.length === 0) return null;
+
+                            return (
+                              <div key={period}>
+                                <h4 className="mb-3 text-xs font-semibold tracking-[0.14em] uppercase text-[#62564E]">
+                                  {period}
+                                </h4>
+                                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                  {periodSlots.map((slot, slotIdx) => {
+                                    const isSelected = selectedTime === slot.time;
+                                    return (
+                                      <motion.button
+                                        key={slot.time}
+                                        type="button"
+                                        aria-pressed={isSelected}
+                                        initial={
+                                          prefersReducedMotion
+                                            ? false
+                                            : { opacity: 0, y: 6 }
+                                        }
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{
+                                          duration: 0.2,
+                                          delay: prefersReducedMotion
+                                            ? 0
+                                            : Math.min(slotIdx * 0.025, 0.16),
+                                          ease: [0.22, 1, 0.36, 1],
+                                        }}
+                                        onClick={() => {
+                                          setSelectedTime(slot.time);
+                                          setErrors((prev) => ({ ...prev, time: undefined }));
+                                        }}
+                                        className={`flex min-h-[64px] flex-col justify-between rounded-lg border px-4 py-3 text-left transition-colors cursor-pointer active:scale-[0.985] ${
+                                          isSelected
+                                            ? 'border-[#B85D32] bg-[#17120F] text-[#F5EFE6]'
+                                            : 'border-[#1A1512]/20 bg-transparent text-[#1A1512] hover:border-[#B85D32]'
+                                        }`}
+                                      >
+                                        <div className="flex w-full items-center justify-between gap-2">
+                                          <span className="font-mono text-sm font-semibold tabular-nums">
+                                            {slot.time}
+                                          </span>
+                                          <span
+                                            className={`text-[11px] ${
+                                              isSelected ? 'text-[#D98258]' : 'text-[#9E4B24]'
+                                            }`}
+                                          >
+                                            {isSelected ? 'Selected' : 'Open'}
+                                          </span>
+                                        </div>
+                                        <span
+                                          className={`mt-1 font-mono text-[11px] tabular-nums ${
+                                            isSelected ? 'text-[#F5EFE6]/75' : 'text-[#62564E]'
+                                          }`}
+                                        >
+                                          {slot.time} – {slot.endTime}
+                                        </span>
+                                      </motion.button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          })
+                        )}
+                      </motion.div>
+                    )}
                   </div>
                 </div>
               )}
 
-              {/* STEP 4: CHOOSE TIME SLOT */}
+              {/* STEP 4: CUSTOMER DETAILS */}
               {step === 4 && (
                 <div>
                   <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#1A1512]">
-                    4. Choose an available time slot
-                  </h2>
-                  <p className="mt-1.5 text-sm text-[#62564E]">
-                    Sample open chair times for{' '}
-                    <span className="font-medium text-[#1A1512]">
-                      {selectedDateMeta?.fullLabel}
-                    </span>
-                    .
-                  </p>
-
-                  {errors.time && (
-                    <div
-                      role="alert"
-                      className="mt-4 flex items-center gap-2 border border-[#B85D32] bg-[#B85D32]/10 px-4 py-3 text-sm text-[#8B3B16]"
-                    >
-                      <AlertCircle aria-hidden="true" className="h-4 w-4 shrink-0" />
-                      <span>{errors.time}</span>
-                    </div>
-                  )}
-
-                  <div className="mt-6 space-y-6">
-                    {(['Morning', 'Afternoon', 'Evening'] as const).map((period) => {
-                      const periodSlots = timeSlots.filter((slot) => slot.period === period);
-                      if (periodSlots.length === 0) return null;
-
-                      return (
-                        <div key={period}>
-                          <h3 className="mb-3 text-xs font-semibold tracking-[0.14em] uppercase text-[#62564E]">
-                            {period}
-                          </h3>
-                          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                            {periodSlots.map((slot) => {
-                              const isSelected = selectedTime === slot.time;
-                              return (
-                                <button
-                                  key={slot.time}
-                                  type="button"
-                                  disabled={!slot.available}
-                                  aria-pressed={isSelected}
-                                  onClick={() => {
-                                    setSelectedTime(slot.time);
-                                    setErrors((prev) => ({ ...prev, time: undefined }));
-                                  }}
-                                  className={`flex min-h-[54px] items-center justify-between border px-4 py-3 transition-all ${
-                                    !slot.available
-                                      ? 'border-[#1A1512]/10 bg-[#EDE6DA]/45 text-[#62564E]/55 cursor-not-allowed'
-                                      : isSelected
-                                        ? 'border-[#B85D32] bg-[#17120F] text-[#F5EFE6] cursor-pointer'
-                                        : 'border-[#1A1512]/20 bg-transparent text-[#1A1512] hover:border-[#B85D32] cursor-pointer'
-                                  }`}
-                                >
-                                  <span className="font-mono text-sm font-medium tabular-nums">
-                                    {slot.time}
-                                  </span>
-                                  <span className="text-[11px]">
-                                    {!slot.available
-                                      ? 'Booked'
-                                      : isSelected
-                                        ? 'Selected'
-                                        : 'Open'}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 5: CUSTOMER DETAILS */}
-              {step === 5 && (
-                <div>
-                  <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#1A1512]">
-                    5. Your details
+                    4. Your details
                   </h2>
                   <p className="mt-1.5 text-sm text-[#62564E]">
                     Used solely for this frontend demo summary—nothing is transmitted externally.
@@ -815,7 +978,7 @@ export function BookingWizard() {
                         }}
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={errors.name ? 'booking-name-error' : undefined}
-                        className={`mt-2 block min-h-[46px] w-full border bg-[#F7F3EC] px-4 py-2.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 ${
+                        className={`mt-2 block min-h-[46px] w-full rounded-lg border bg-[#F7F3EC] px-4 py-2.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 ${
                           errors.name ? 'border-[#B85D32]' : 'border-[#1A1512]/25'
                         }`}
                       />
@@ -851,7 +1014,7 @@ export function BookingWizard() {
                           }}
                           aria-invalid={Boolean(errors.phone)}
                           aria-describedby={errors.phone ? 'booking-phone-error' : undefined}
-                          className={`mt-2 block min-h-[46px] w-full border bg-[#F7F3EC] px-4 py-2.5 font-mono text-sm tabular-nums text-[#1A1512] placeholder:font-sans placeholder:text-[#62564E]/60 ${
+                          className={`mt-2 block min-h-[46px] w-full rounded-lg border bg-[#F7F3EC] px-4 py-2.5 font-mono text-sm tabular-nums text-[#1A1512] placeholder:font-sans placeholder:text-[#62564E]/60 ${
                             errors.phone ? 'border-[#B85D32]' : 'border-[#1A1512]/25'
                           }`}
                         />
@@ -886,7 +1049,7 @@ export function BookingWizard() {
                           }}
                           aria-invalid={Boolean(errors.email)}
                           aria-describedby={errors.email ? 'booking-email-error' : undefined}
-                          className={`mt-2 block min-h-[46px] w-full border bg-[#F7F3EC] px-4 py-2.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 ${
+                          className={`mt-2 block min-h-[46px] w-full rounded-lg border bg-[#F7F3EC] px-4 py-2.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 ${
                             errors.email ? 'border-[#B85D32]' : 'border-[#1A1512]/25'
                           }`}
                         />
@@ -919,24 +1082,24 @@ export function BookingWizard() {
                         onChange={(e) =>
                           setCustomer((prev) => ({ ...prev, notes: e.target.value }))
                         }
-                        className="mt-2 block w-full border border-[#1A1512]/25 bg-[#F7F3EC] px-4 py-2.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60"
+                        className="mt-2 block w-full rounded-lg border border-[#1A1512]/25 bg-[#F7F3EC] px-4 py-2.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60"
                       />
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* STEP 6: REVIEW DETAILS */}
-              {step === 6 && (
+              {/* STEP 5: REVIEW DETAILS */}
+              {step === 5 && (
                 <div>
                   <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#1A1512]">
-                    6. Review your appointment
+                    5. Review your appointment
                   </h2>
                   <p className="mt-1.5 text-sm text-[#62564E]">
                     Verify your selections below or edit any step before generating your demo confirmation.
                   </p>
 
-                  <div className="mt-6 divide-y divide-[#1A1512]/12 border border-[#1A1512]/15 bg-[#EDE6DA]">
+                  <div className="mt-6 divide-y divide-[#1A1512]/12 rounded-xl border border-[#1A1512]/15 bg-[#EDE6DA]">
                     <div className="flex items-start justify-between gap-4 p-5">
                       <div>
                         <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[#62564E]">
@@ -986,8 +1149,10 @@ export function BookingWizard() {
                           Date & Time
                         </p>
                         <p className="mt-1.5 text-sm font-medium text-[#1A1512]">
-                          {selectedDateMeta?.fullLabel} at{' '}
-                          <span className="font-mono tabular-nums">{selectedTime}</span>
+                          {selectedDateMeta?.fullLabel} ·{' '}
+                          <span className="font-mono tabular-nums">
+                            {selectedTime} – {selectedEndTime}
+                          </span>
                         </p>
                       </div>
                       <button
@@ -1018,7 +1183,7 @@ export function BookingWizard() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => goToStep(5)}
+                        onClick={() => goToStep(4)}
                         className="text-xs font-medium text-[#9E4B24] underline underline-offset-4 hover:text-[#1A1512] cursor-pointer shrink-0"
                       >
                         Edit
@@ -1036,7 +1201,7 @@ export function BookingWizard() {
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-[#1A1512]/25 px-5 py-2.5 text-sm font-medium text-[#1A1512] transition-colors hover:border-[#1A1512] cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#1A1512]/25 px-5 py-2.5 text-sm font-medium text-[#1A1512] transition-colors hover:border-[#1A1512] cursor-pointer"
               >
                 <ArrowLeft aria-hidden="true" className="h-4 w-4" />
                 <span>Back</span>
@@ -1045,11 +1210,11 @@ export function BookingWizard() {
               <div />
             )}
 
-            {step < 6 ? (
+            {step < 5 ? (
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-sm bg-[#B85D32] px-6 py-2.5 text-sm font-medium text-[#F5EFE6] transition-all duration-200 hover:bg-[#9E4B24] active:scale-[0.985] cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#B85D32] px-6 py-2.5 text-sm font-medium text-[#F5EFE6] transition-all duration-200 hover:bg-[#9E4B24] active:scale-[0.985] cursor-pointer"
               >
                 <span>Continue</span>
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -1059,7 +1224,7 @@ export function BookingWizard() {
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleConfirmDemoBooking}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-sm bg-[#B85D32] px-7 py-2.5 text-sm font-medium text-[#F5EFE6] transition-all duration-200 hover:bg-[#9E4B24] disabled:opacity-65 cursor-pointer"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#B85D32] px-7 py-2.5 text-sm font-medium text-[#F5EFE6] transition-all duration-200 hover:bg-[#9E4B24] disabled:opacity-65 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -1080,7 +1245,7 @@ export function BookingWizard() {
         {/* Live Appointment Summary Ledger */}
         <aside
           aria-label="Booking summary"
-          className="border border-[#1A1512]/15 bg-[#EDE6DA] p-6 lg:sticky lg:top-24 lg:col-span-4"
+          className="rounded-xl border border-[#1A1512]/15 bg-[#EDE6DA] p-6 lg:sticky lg:top-24 lg:col-span-4"
         >
           <p className="text-xs font-semibold tracking-[0.14em] uppercase text-[#9E4B24]">
             Appointment Summary
@@ -1133,7 +1298,7 @@ export function BookingWizard() {
               <div>
                 <p className="text-xs text-[#62564E]">Time & Duration</p>
                 <p className="mt-0.5 font-mono text-xs tabular-nums text-[#1A1512]">
-                  {selectedTime || '—'} · {totalDuration} min
+                  {selectedTime ? `${selectedTime} – ${selectedEndTime}` : '—'} · {totalDuration} min
                 </p>
               </div>
             </div>

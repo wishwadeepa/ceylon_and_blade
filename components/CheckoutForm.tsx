@@ -30,7 +30,9 @@ interface CheckoutFields {
   phone: string;
   email: string;
   streetAddress: string;
+  province: string;
   area: string;
+  postalCode: string;
   deliveryNotes: string;
   pickupWindow: string;
   cardName: string;
@@ -44,6 +46,7 @@ interface FieldErrors {
   phone?: string;
   email?: string;
   streetAddress?: string;
+  postalCode?: string;
   cardName?: string;
   cardNumber?: string;
   cardExpiry?: string;
@@ -67,15 +70,43 @@ interface ConfirmedOrderSnapshot {
   cardLast4?: string;
 }
 
-const COLOMBO_AREAS = [
-  'Colombo 07 · Cinnamon Gardens',
-  'Colombo 03 · Kollupitiya',
-  'Colombo 04 · Bambalapitiya',
-  'Colombo 05 · Havelock Town',
-  'Colombo 01–02 · Fort & Slave Island',
-  'Dehiwala / Mount Lavinia',
-  'Rajagiriya / Nawala',
-  'Other Sri Lanka City (Courier)',
+const SRI_LANKA_PROVINCES: Array<{ province: string; districts: string[] }> = [
+  {
+    province: 'Western Province',
+    districts: ['Colombo', 'Gampaha', 'Kalutara'],
+  },
+  {
+    province: 'Central Province',
+    districts: ['Kandy', 'Matale', 'Nuwara Eliya'],
+  },
+  {
+    province: 'Southern Province',
+    districts: ['Galle', 'Matara', 'Hambantota'],
+  },
+  {
+    province: 'North Western Province',
+    districts: ['Kurunegala', 'Puttalam'],
+  },
+  {
+    province: 'Sabaragamuwa Province',
+    districts: ['Ratnapura', 'Kegalle'],
+  },
+  {
+    province: 'Uva Province',
+    districts: ['Badulla', 'Monaragala'],
+  },
+  {
+    province: 'North Central Province',
+    districts: ['Anuradhapura', 'Polonnaruwa'],
+  },
+  {
+    province: 'Eastern Province',
+    districts: ['Trincomalee', 'Batticaloa', 'Ampara'],
+  },
+  {
+    province: 'Northern Province',
+    districts: ['Jaffna', 'Kilinochchi', 'Mannar', 'Vavuniya', 'Mullaitivu'],
+  },
 ];
 
 const PICKUP_WINDOWS = [
@@ -111,7 +142,9 @@ export function CheckoutForm() {
     phone: '',
     email: '',
     streetAddress: '',
-    area: COLOMBO_AREAS[0],
+    province: SRI_LANKA_PROVINCES[0].province,
+    area: SRI_LANKA_PROVINCES[0].districts[0],
+    postalCode: '',
     deliveryNotes: '',
     pickupWindow: PICKUP_WINDOWS[0],
     cardName: '',
@@ -162,6 +195,9 @@ export function CheckoutForm() {
     if (requiresDelivery && fields.streetAddress.trim().length < 5) {
       nextErrors.streetAddress = 'Please enter your street address for courier delivery.';
     }
+    if (requiresDelivery && !/^\d{4,6}$/.test(fields.postalCode.trim())) {
+      nextErrors.postalCode = 'Enter a 5-digit Sri Lankan postal / zip code (e.g. 00700).';
+    }
     if (method === 'card') {
       if (fields.cardName.trim().length < 2) {
         nextErrors.cardName = 'Enter the name printed on the sample card.';
@@ -206,7 +242,7 @@ export function CheckoutForm() {
         phone: fields.phone.trim(),
         email: fields.email.trim(),
         addressSummary: requiresDelivery
-          ? `${fields.streetAddress.trim()}, ${fields.area}`
+          ? `${fields.streetAddress.trim()}, ${fields.area}, ${fields.province} ${fields.postalCode.trim()}`
           : `${salonConfig.addressLines[0]}, ${salonConfig.addressLines[1]}`,
         pickupWindow: fields.pickupWindow,
         cardLast4: method === 'card' ? rawCardDigits.slice(-4) : undefined,
@@ -230,7 +266,7 @@ export function CheckoutForm() {
         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto max-w-3xl border border-[#1A1512]/15 bg-[#EDE6DA]/45 p-7 sm:p-10"
+        className="mx-auto max-w-3xl rounded-xl border border-[#1A1512]/15 bg-[#EDE6DA]/45 p-7 sm:p-10"
       >
         <div className="flex items-start gap-3 border-b border-[#1A1512]/12 pb-6">
           <CheckCircle2
@@ -327,13 +363,13 @@ export function CheckoutForm() {
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <Link
             href="/shop"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-sm bg-[#B85D32] px-6 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#B85D32] px-6 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24]"
           >
             Continue Browsing Shop
           </Link>
           <Link
             href="/book"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-sm border border-[#1A1512]/25 px-6 py-2.5 text-sm font-medium text-[#1A1512] transition-colors hover:border-[#1A1512]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#1A1512]/25 px-6 py-2.5 text-sm font-medium text-[#1A1512] transition-colors hover:border-[#1A1512]"
           >
             Book a Chair Session
           </Link>
@@ -344,7 +380,7 @@ export function CheckoutForm() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-xl border border-[#1A1512]/12 bg-[#EDE6DA]/45 p-10 text-center">
+      <div className="mx-auto max-w-xl rounded-xl border border-[#1A1512]/12 bg-[#EDE6DA]/45 p-10 text-center">
         <ShoppingBag
           aria-hidden="true"
           className="mx-auto h-7 w-7 text-[#9E4B24]"
@@ -358,7 +394,7 @@ export function CheckoutForm() {
         <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/shop"
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#17120F] px-6 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#B85D32]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#17120F] px-6 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#B85D32]"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             <span>Return to Shop</span>
@@ -399,7 +435,7 @@ export function CheckoutForm() {
               role="radio"
               aria-checked={method === 'card'}
               onClick={() => setMethod('card')}
-              className={`flex flex-col justify-between border p-5 text-left transition-colors cursor-pointer ${
+              className={`flex flex-col justify-between rounded-xl border p-5 text-left transition-colors cursor-pointer ${
                 method === 'card'
                   ? 'border-[#B85D32] bg-[#17120F] text-[#F5EFE6]'
                   : 'border-[#1A1512]/16 bg-[#EDE6DA]/40 text-[#1A1512] hover:border-[#1A1512]/40'
@@ -438,7 +474,7 @@ export function CheckoutForm() {
               role="radio"
               aria-checked={method === 'pickup'}
               onClick={() => setMethod('pickup')}
-              className={`flex flex-col justify-between border p-5 text-left transition-colors cursor-pointer ${
+              className={`flex flex-col justify-between rounded-xl border p-5 text-left transition-colors cursor-pointer ${
                 method === 'pickup'
                   ? 'border-[#B85D32] bg-[#17120F] text-[#F5EFE6]'
                   : 'border-[#1A1512]/16 bg-[#EDE6DA]/40 text-[#1A1512] hover:border-[#1A1512]/40'
@@ -477,7 +513,7 @@ export function CheckoutForm() {
               role="radio"
               aria-checked={method === 'cod'}
               onClick={() => setMethod('cod')}
-              className={`flex flex-col justify-between border p-5 text-left transition-colors cursor-pointer ${
+              className={`flex flex-col justify-between rounded-xl border p-5 text-left transition-colors cursor-pointer ${
                 method === 'cod'
                   ? 'border-[#B85D32] bg-[#17120F] text-[#F5EFE6]'
                   : 'border-[#1A1512]/16 bg-[#EDE6DA]/40 text-[#1A1512] hover:border-[#1A1512]/40'
@@ -523,7 +559,7 @@ export function CheckoutForm() {
                 transition={{ duration: 0.24 }}
                 className="overflow-hidden"
               >
-                <div className="mt-4 flex flex-col gap-3 border border-[#1A1512]/12 bg-[#EDE6DA]/55 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#1A1512]/12 bg-[#EDE6DA]/55 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-xs font-medium text-[#1A1512]">
                     How would you like to receive your order?
                   </span>
@@ -531,7 +567,7 @@ export function CheckoutForm() {
                     <button
                       type="button"
                       onClick={() => setCardFulfillment('delivery')}
-                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-sm border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                         cardFulfillment === 'delivery'
                           ? 'border-[#17120F] bg-[#17120F] text-[#F5EFE6]'
                           : 'border-[#1A1512]/20 bg-[#F7F3EC] text-[#1A1512]'
@@ -543,7 +579,7 @@ export function CheckoutForm() {
                     <button
                       type="button"
                       onClick={() => setCardFulfillment('pickup')}
-                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-sm border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                         cardFulfillment === 'pickup'
                           ? 'border-[#17120F] bg-[#17120F] text-[#F5EFE6]'
                           : 'border-[#1A1512]/20 bg-[#F7F3EC] text-[#1A1512]'
@@ -584,7 +620,7 @@ export function CheckoutForm() {
                 value={fields.fullName}
                 onChange={(e) => updateField('fullName', e.target.value)}
                 placeholder="e.g. Kavinda Fernando"
-                className="mt-2 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                className="mt-2 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
               />
               {errors.fullName && (
                 <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
@@ -607,7 +643,7 @@ export function CheckoutForm() {
                 value={fields.phone}
                 onChange={(e) => updateField('phone', e.target.value)}
                 placeholder="+94 77 123 4567"
-                className="mt-2 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 font-mono text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                className="mt-2 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 font-mono text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
               />
               {errors.phone && (
                 <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
@@ -630,7 +666,7 @@ export function CheckoutForm() {
                 value={fields.email}
                 onChange={(e) => updateField('email', e.target.value)}
                 placeholder="you@example.com"
-                className="mt-2 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                className="mt-2 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
               />
               {errors.email && (
                 <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
@@ -653,112 +689,200 @@ export function CheckoutForm() {
             </h2>
           </div>
 
-          {requiresDelivery ? (
-            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="checkout-address"
-                  className="block text-xs font-medium tracking-wider uppercase text-[#62564E]"
-                >
-                  Street Address &amp; House / Apartment No. *
-                </label>
-                <input
-                  id="checkout-address"
-                  type="text"
-                  value={fields.streetAddress}
-                  onChange={(e) => updateField('streetAddress', e.target.value)}
-                  placeholder="e.g. No. 18 Rosmead Place, Apt 4B"
-                  className="mt-2 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
-                />
-                {errors.streetAddress && (
-                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
-                    <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span>{errors.streetAddress}</span>
-                  </p>
-                )}
-              </div>
+          <AnimatePresence mode="wait" initial={false}>
+            {requiresDelivery ? (
+              <motion.div
+                key="checkout-delivery-fields"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2"
+              >
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="checkout-address"
+                    className="block text-xs font-medium tracking-wider uppercase text-[#62564E]"
+                  >
+                    Street Address &amp; House / Apartment No. *
+                  </label>
+                  <input
+                    id="checkout-address"
+                    type="text"
+                    value={fields.streetAddress}
+                    onChange={(e) => updateField('streetAddress', e.target.value)}
+                    placeholder="e.g. No. 18 Rosmead Place, Apt 4B"
+                    className="mt-2 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                  />
+                  {errors.streetAddress && (
+                    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
+                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
+                      <span>{errors.streetAddress}</span>
+                    </p>
+                  )}
+                </div>
 
-              <div>
-                <label
-                  htmlFor="checkout-area"
-                  className="block text-xs font-medium tracking-wider uppercase text-[#62564E]"
-                >
-                  Area / City
-                </label>
-                <select
-                  id="checkout-area"
-                  value={fields.area}
-                  onChange={(e) => updateField('area', e.target.value)}
-                  className="mt-2 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] focus:border-[#B85D32] focus:outline-none"
-                >
-                  {COLOMBO_AREAS.map((areaOption) => (
-                    <option key={areaOption} value={areaOption}>
-                      {areaOption}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="checkout-notes"
-                  className="block text-xs font-medium tracking-wider uppercase text-[#62564E]"
-                >
-                  Courier Notes (Optional)
-                </label>
-                <input
-                  id="checkout-notes"
-                  type="text"
-                  value={fields.deliveryNotes}
-                  onChange={(e) => updateField('deliveryNotes', e.target.value)}
-                  placeholder="Gate code or call on arrival"
-                  className="mt-2 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="mt-5 space-y-5">
-              <div className="flex items-start gap-3 border border-[#1A1512]/12 bg-[#EDE6DA]/45 p-4 text-sm">
-                <MapPin
-                  aria-hidden="true"
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#9E4B24]"
-                />
                 <div>
-                  <p className="font-medium text-[#1A1512]">
-                    {salonConfig.brandName} · {salonConfig.neighborhood}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#62564E]">
-                    {salonConfig.addressLines.join(', ')} · Front courtyard parking available.
-                  </p>
+                  <label
+                    htmlFor="checkout-province"
+                    className="block text-xs font-medium tracking-wider uppercase text-[#62564E]"
+                  >
+                    Province
+                  </label>
+                  <select
+                    id="checkout-province"
+                    value={fields.province}
+                    onChange={(e) => {
+                      const nextProvince = e.target.value;
+                      const match =
+                        SRI_LANKA_PROVINCES.find((p) => p.province === nextProvince) ??
+                        SRI_LANKA_PROVINCES[0];
+                      setFields((prev) => ({
+                        ...prev,
+                        province: nextProvince,
+                        area: match.districts[0],
+                      }));
+                    }}
+                    className="mt-2 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] focus:border-[#B85D32] focus:outline-none"
+                  >
+                    {SRI_LANKA_PROVINCES.map((item) => (
+                      <option key={item.province} value={item.province}>
+                        {item.province}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </div>
 
-              <div>
-                <p className="text-xs font-medium tracking-wider uppercase text-[#62564E]">
-                  Preferred Collection Window
-                </p>
-                <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {PICKUP_WINDOWS.map((win) => {
-                    const active = fields.pickupWindow === win;
-                    return (
-                      <button
-                        key={win}
-                        type="button"
-                        onClick={() => updateField('pickupWindow', win)}
-                        className={`min-h-[44px] border px-4 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${
-                          active
-                            ? 'border-[#17120F] bg-[#17120F] text-[#F5EFE6]'
-                            : 'border-[#1A1512]/16 bg-[#F7F3EC] text-[#1A1512] hover:border-[#1A1512]/40'
-                        }`}
-                      >
-                        {win}
-                      </button>
-                    );
-                  })}
+                <div>
+                  <label
+                    htmlFor="checkout-area"
+                    className="block text-xs font-medium tracking-wider uppercase text-[#62564E]"
+                  >
+                    District
+                  </label>
+                  <select
+                    id="checkout-area"
+                    value={fields.area}
+                    onChange={(e) => {
+                      const nextDistrict = e.target.value;
+                      const ownerProvince = SRI_LANKA_PROVINCES.find((p) =>
+                        p.districts.includes(nextDistrict)
+                      );
+                      setFields((prev) => ({
+                        ...prev,
+                        area: nextDistrict,
+                        province: ownerProvince ? ownerProvince.province : prev.province,
+                      }));
+                    }}
+                    className="mt-2 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] focus:border-[#B85D32] focus:outline-none"
+                  >
+                    {SRI_LANKA_PROVINCES.map((group) => (
+                      <optgroup key={group.province} label={group.province}>
+                        {group.districts.map((districtOption) => (
+                          <option key={districtOption} value={districtOption}>
+                            {districtOption}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
                 </div>
-              </div>
-            </div>
-          )}
+
+                <div>
+                  <label
+                    htmlFor="checkout-postal-code"
+                    className="block text-xs font-medium tracking-wider uppercase text-[#62564E]"
+                  >
+                    Postal / Zip Code *
+                  </label>
+                  <input
+                    id="checkout-postal-code"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={fields.postalCode}
+                    onChange={(e) =>
+                      updateField('postalCode', e.target.value.replace(/\D/g, '').slice(0, 6))
+                    }
+                    placeholder="e.g. 00700"
+                    className="mt-2 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 font-mono text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                  />
+                  {errors.postalCode && (
+                    <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
+                      <AlertCircle aria-hidden="true" className="h-3.5 w-3.5" />
+                      <span>{errors.postalCode}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="checkout-notes"
+                    className="block text-xs font-medium tracking-wider uppercase text-[#62564E]"
+                  >
+                    Courier Notes (Optional)
+                  </label>
+                  <input
+                    id="checkout-notes"
+                    type="text"
+                    value={fields.deliveryNotes}
+                    onChange={(e) => updateField('deliveryNotes', e.target.value)}
+                    placeholder="Gate code or call on arrival"
+                    className="mt-2 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                  />
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="checkout-pickup-fields"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-5 space-y-5"
+              >
+                <div className="flex items-start gap-3 rounded-xl border border-[#1A1512]/12 bg-[#EDE6DA]/45 p-4 text-sm">
+                  <MapPin
+                    aria-hidden="true"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#9E4B24]"
+                  />
+                  <div>
+                    <p className="font-medium text-[#1A1512]">
+                      {salonConfig.brandName} · {salonConfig.neighborhood}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#62564E]">
+                      {salonConfig.addressLines.join(', ')} · Front courtyard parking available.
+                    </p>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-xs font-medium tracking-wider uppercase text-[#62564E]">
+                    Preferred Collection Window
+                  </p>
+                  <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {PICKUP_WINDOWS.map((win) => {
+                      const active = fields.pickupWindow === win;
+                      return (
+                        <button
+                          key={win}
+                          type="button"
+                          onClick={() => updateField('pickupWindow', win)}
+                          className={`min-h-[44px] rounded-lg border px-4 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${
+                            active
+                              ? 'border-[#17120F] bg-[#17120F] text-[#F5EFE6]'
+                              : 'border-[#1A1512]/16 bg-[#F7F3EC] text-[#1A1512] hover:border-[#1A1512]/40'
+                          }`}
+                        >
+                          {win}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
 
         {/* 4. Conditional Sample Card Form */}
@@ -766,13 +890,14 @@ export function CheckoutForm() {
           {method === 'card' && (
             <motion.section
               aria-labelledby="checkout-card-heading"
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.25 }}
-              className="border border-[#1A1512]/15 bg-[#EDE6DA]/45 p-6"
+              initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden rounded-xl border border-[#1A1512]/15 bg-[#EDE6DA]/45"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#1A1512]/12 pb-3">
+              <div className="p-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#1A1512]/12 pb-3">
                 <h2
                   id="checkout-card-heading"
                   className="font-display text-lg font-semibold tracking-[-0.015em]"
@@ -802,7 +927,7 @@ export function CheckoutForm() {
                     value={fields.cardName}
                     onChange={(e) => updateField('cardName', e.target.value)}
                     placeholder="KAVINDA FERNANDO"
-                    className="mt-1.5 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                    className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
                   />
                   {errors.cardName && (
                     <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
@@ -828,7 +953,7 @@ export function CheckoutForm() {
                       updateField('cardNumber', formatCardNumberInput(e.target.value))
                     }
                     placeholder="4242 4242 4242 4242"
-                    className="mt-1.5 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 font-mono text-sm tracking-wider text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                    className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 font-mono text-sm tracking-wider text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
                   />
                   {errors.cardNumber && (
                     <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
@@ -854,7 +979,7 @@ export function CheckoutForm() {
                       updateField('cardExpiry', formatExpiryInput(e.target.value))
                     }
                     placeholder="08/29"
-                    className="mt-1.5 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 font-mono text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                    className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 font-mono text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
                   />
                   {errors.cardExpiry && (
                     <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
@@ -881,7 +1006,7 @@ export function CheckoutForm() {
                       updateField('cardCvc', e.target.value.replace(/\D/g, '').slice(0, 4))
                     }
                     placeholder="123"
-                    className="mt-1.5 block min-h-[44px] w-full rounded-sm border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 font-mono text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
+                    className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC] px-3.5 font-mono text-sm text-[#1A1512] placeholder:text-[#62564E]/60 focus:border-[#B85D32] focus:outline-none"
                   />
                   {errors.cardCvc && (
                     <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#9E4B24]">
@@ -891,6 +1016,7 @@ export function CheckoutForm() {
                   )}
                 </div>
               </div>
+              </div>
             </motion.section>
           )}
         </AnimatePresence>
@@ -898,7 +1024,7 @@ export function CheckoutForm() {
 
       {/* Right Column: Sticky Live Bag Summary & Total Breakdown */}
       <aside className="lg:col-span-5">
-        <div className="border border-[#1A1512]/15 bg-[#EDE6DA]/55 p-6 sm:p-8 lg:sticky lg:top-24">
+        <div className="rounded-xl border border-[#1A1512]/15 bg-[#EDE6DA]/55 p-6 sm:p-8 lg:sticky lg:top-24">
           <div className="flex items-baseline justify-between border-b border-[#1A1512]/12 pb-4">
             <h2 className="font-display text-lg font-semibold tracking-[-0.015em]">
               Order Summary
@@ -918,7 +1044,7 @@ export function CheckoutForm() {
                   src={product.imageUrl}
                   alt={product.imageAlt}
                   referrerPolicy="no-referrer"
-                  className="h-16 w-20 shrink-0 bg-[#231B16] object-cover"
+                  className="h-16 w-20 shrink-0 rounded-xl bg-[#231B16] object-cover"
                 />
                 <div className="flex flex-1 flex-col justify-between">
                   <div className="flex items-start justify-between gap-2">
@@ -939,7 +1065,7 @@ export function CheckoutForm() {
                   </div>
 
                   <div className="mt-2.5 flex items-center justify-between">
-                    <div className="inline-flex items-center border border-[#1A1512]/20 bg-[#F7F3EC]">
+                    <div className="inline-flex items-center rounded-lg border border-[#1A1512]/20 bg-[#F7F3EC]">
                       <button
                         type="button"
                         onClick={() => updateQuantity(product.id, -1)}
@@ -1028,7 +1154,7 @@ export function CheckoutForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-sm bg-[#B85D32] px-6 py-3 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24] disabled:opacity-60 cursor-pointer"
+            className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#B85D32] px-6 py-3 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24] disabled:opacity-60 cursor-pointer"
           >
             {isSubmitting ? (
               <>
