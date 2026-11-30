@@ -104,9 +104,6 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {salonConfig.brandName} · {salonConfig.cityLabel}
           </p>
-          <p>
-            Fictional sample showcase · Prices in LKR · Frontend booking demonstration
-          </p>
         </div>
       </div>
     </footer>

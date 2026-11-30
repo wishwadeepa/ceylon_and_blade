@@ -275,7 +275,7 @@ export function CheckoutForm() {
           />
           <div>
             <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#9E4B24]">
-              Demo Order Confirmation
+              Order Confirmation
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.02em] text-[#1A1512] sm:text-3xl">
               Thank you, {confirmedOrder.customerName}.
@@ -285,7 +285,7 @@ export function CheckoutForm() {
               <span className="font-mono font-semibold tabular-nums text-[#1A1512]">
                 {confirmedOrder.orderRef}
               </span>{' '}
-              has been recorded for this frontend demonstration. No real payment or courier dispatch was triggered.
+              This is a demonstration.
             </p>
           </div>
         </div>
