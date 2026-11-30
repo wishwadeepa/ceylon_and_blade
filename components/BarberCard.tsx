@@ -51,7 +51,7 @@ export function BarberCard({ barber, compact = false }: BarberCardProps) {
           }
           viewport={{ once: true, amount: 0.16 }}
           transition={{ duration: 0.85, ease: EASE_EDITORIAL }}
-          className="relative aspect-[3/4] w-full overflow-hidden bg-[#231B16]"
+          className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#231B16]"
         >
           {!imgError ? (
             <motion.img

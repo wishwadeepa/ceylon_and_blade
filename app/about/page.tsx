@@ -33,13 +33,12 @@ const PILLARS = [
 export default function AboutPage() {
   return (
     <div className="bg-[#F7F3EC] text-[#1A1512]">
-      <section className="border-b border-[#1A1512]/12 py-16 sm:py-20">
+      <section className="border-b border-[#1A1512]/12 py-12 sm:py-14">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <SectionHeading
             as="h1"
-            kicker="Our Story"
-            title="Modern Colombo barbering, stripped of noise."
-            description="Founded on Ward Place as a quiet, daylight-filled space where classic straight-razor discipline meets contemporary editorial tailoring."
+            title="Our Story."
+            description="Modern Colombo barbering, stripped of noise—founded on Ward Place as a quiet, daylight-filled space where classic straight-razor discipline meets contemporary editorial tailoring."
           />
         </div>
       </section>

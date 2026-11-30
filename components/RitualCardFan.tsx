@@ -129,7 +129,7 @@ export function RitualCardFan() {
                     {/* Card Back (Deep Espresso Monogram) */}
                     <div
                       style={{ backfaceVisibility: 'hidden' }}
-                      className="absolute inset-0 flex flex-col items-center justify-between bg-[#17120F] p-6 text-[#F5EFE6] shadow-[0_20px_44px_rgba(23,18,15,0.22)]"
+                      className="absolute inset-0 flex flex-col items-center justify-between rounded-xl bg-[#17120F] p-6 text-[#F5EFE6] shadow-[0_20px_44px_rgba(23,18,15,0.22)]"
                     >
                       <span className="font-mono text-xs tracking-[0.2em] text-[#D98258]">
                         {card.index}
@@ -150,14 +150,14 @@ export function RitualCardFan() {
                         backfaceVisibility: 'hidden',
                         transform: 'rotateY(180deg)',
                       }}
-                      className="absolute inset-0 flex flex-col justify-between bg-[#EDE6DA] p-5 text-[#1A1512] shadow-[0_20px_44px_rgba(23,18,15,0.1)]"
+                      className="absolute inset-0 flex flex-col justify-between rounded-xl bg-[#EDE6DA] p-5 text-[#1A1512] shadow-[0_20px_44px_rgba(23,18,15,0.1)]"
                     >
                       <div>
                         <div className="flex items-center justify-between text-xs text-[#9E4B24]">
                           <span className="font-mono tabular-nums">{card.index}</span>
                           <Scissors aria-hidden="true" className="h-3.5 w-3.5" />
                         </div>
-                        <div className="mt-3 aspect-[16/10] w-full overflow-hidden bg-[#231B16]">
+                        <div className="mt-3 aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#231B16]">
                           <img
                             src={card.image}
                             alt={card.title}

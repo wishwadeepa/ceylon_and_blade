@@ -86,7 +86,7 @@ export function ExpandingCraftStrip() {
                 onFocus={() => setActiveIdx(idx)}
                 animate={{ flex: isExpanded ? 3.4 : 1 }}
                 transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="relative h-full overflow-hidden bg-[#231B16]"
+                className="relative h-full overflow-hidden rounded-xl bg-[#231B16]"
               >
                 <Link
                   href={item.href}
@@ -142,7 +142,7 @@ export function ExpandingCraftStrip() {
             <Link
               key={item.code}
               href={item.href}
-              className="group relative aspect-[3/4] overflow-hidden bg-[#231B16]"
+              className="group relative aspect-[3/4] overflow-hidden rounded-xl bg-[#231B16]"
             >
               <img
                 src={item.img}

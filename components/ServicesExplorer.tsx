@@ -1,15 +1,18 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { serviceCategories, servicesData } from '@/data/services';
 import type { ServiceCategory } from '@/data/types';
 import { ServiceRow } from './ServiceRow';
 
 type FilterValue = 'All' | ServiceCategory;
 
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
+
 export function ServicesExplorer() {
   const [activeCategory, setActiveCategory] = useState<FilterValue>('All');
+  const prefersReducedMotion = useReducedMotion();
   const filters: FilterValue[] = ['All', ...serviceCategories];
 
   const filteredServices = useMemo(() => {
@@ -42,7 +45,7 @@ export function ServicesExplorer() {
                 <motion.span
                   layoutId="services-filter-tab"
                   transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-0 rounded-sm bg-[#17120F]"
+                  className="absolute inset-0 rounded-xl bg-[#17120F]"
                 />
               )}
               <span className="relative z-10">{category}</span>
@@ -53,14 +56,28 @@ export function ServicesExplorer() {
 
       {/* Service Ledger Rows */}
       <div className="mt-2">
-        {filteredServices.map((service, index) => (
-          <ServiceRow
-            key={service.id}
-            service={service}
-            index={index}
-            showCategory={activeCategory === 'All'}
-          />
-        ))}
+        <AnimatePresence mode="popLayout" initial={false}>
+          {filteredServices.map((service, index) => (
+            <motion.div
+              key={service.id}
+              layout={!prefersReducedMotion}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{
+                duration: 0.24,
+                delay: prefersReducedMotion ? 0 : Math.min(index * 0.03, 0.15),
+                ease: EASE_EDITORIAL,
+              }}
+            >
+              <ServiceRow
+                service={service}
+                index={index}
+                showCategory={activeCategory === 'All'}
+              />
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   );

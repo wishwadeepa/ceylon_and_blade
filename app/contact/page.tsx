@@ -15,14 +15,13 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <div className="bg-[#F7F3EC] text-[#1A1512]">
-      <section className="border-b border-[#1A1512]/12 py-16 sm:py-20">
+      <section className="border-b border-[#1A1512]/12 py-12 sm:py-14">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
               as="h1"
-              kicker={salonConfig.cityLabel}
-              title="Visit or reach the studio."
-              description="Located on a quiet tree-lined stretch of Ward Place in Cinnamon Gardens. Sample Colombo details shown below."
+              title="Let's get to know."
+              description="Visit or reach us on a quiet tree-lined stretch of Ward Place in Cinnamon Gardens, Colombo 07. Studio channels and opening hours are below."
             />
             <div className="shrink-0">
               <ActionButton href="/book" variant="copper" size="lg" withArrow>
@@ -45,7 +44,7 @@ export default function ContactPage() {
 
                 <a
                   href={salonConfig.phoneHref}
-                  className="flex min-h-[48px] items-start gap-3.5 border border-[#1A1512]/15 p-4 transition-colors hover:border-[#B85D32] hover:bg-[#EDE6DA]/60"
+                  className="flex min-h-[48px] items-start gap-3.5 rounded-xl border border-[#1A1512]/15 p-4 transition-colors hover:border-[#B85D32] hover:bg-[#EDE6DA]/60"
                 >
                   <Phone aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#9E4B24]" />
                   <div>
@@ -60,7 +59,7 @@ export default function ContactPage() {
                   href={salonConfig.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-[48px] items-start justify-between gap-3.5 border border-[#1A1512]/15 p-4 transition-colors hover:border-[#B85D32] hover:bg-[#EDE6DA]/60"
+                  className="flex min-h-[48px] items-start justify-between gap-3.5 rounded-xl border border-[#1A1512]/15 p-4 transition-colors hover:border-[#B85D32] hover:bg-[#EDE6DA]/60"
                 >
                   <div className="flex items-start gap-3.5">
                     <MessageCircle
@@ -79,7 +78,7 @@ export default function ContactPage() {
 
                 <a
                   href={salonConfig.emailHref}
-                  className="flex min-h-[48px] items-start gap-3.5 border border-[#1A1512]/15 p-4 transition-colors hover:border-[#B85D32] hover:bg-[#EDE6DA]/60"
+                  className="flex min-h-[48px] items-start gap-3.5 rounded-xl border border-[#1A1512]/15 p-4 transition-colors hover:border-[#B85D32] hover:bg-[#EDE6DA]/60"
                 >
                   <Mail aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#9E4B24]" />
                   <div>
@@ -117,7 +116,7 @@ export default function ContactPage() {
 
             {/* Studio Location & Architectural Map Placeholder */}
             <RevealBlock delay={0.08} className="lg:col-span-7">
-              <div className="flex h-full flex-col justify-between border border-[#1A1512]/15 bg-[#17120F] p-8 text-[#F5EFE6] sm:p-10">
+              <div className="flex h-full flex-col justify-between rounded-xl border border-[#1A1512]/15 bg-[#17120F] p-8 text-[#F5EFE6] sm:p-10">
                 <div>
                   <div className="flex items-center justify-between gap-4 border-b border-[#F5EFE6]/14 pb-5">
                     <div className="flex items-center gap-2.5">
@@ -134,7 +133,7 @@ export default function ContactPage() {
                   {/* Clean Architectural Street Grid Graphic (SVG Placeholder — No Live Map API) */}
                   <div
                     aria-hidden="true"
-                    className="relative my-8 flex h-64 items-center justify-center overflow-hidden border border-[#F5EFE6]/14 bg-[#231B16]"
+                    className="relative my-8 flex h-64 items-center justify-center overflow-hidden rounded-lg border border-[#F5EFE6]/14 bg-[#231B16]"
                   >
                     <svg
                       viewBox="0 0 600 280"
@@ -147,7 +146,7 @@ export default function ContactPage() {
                       <circle cx="310" cy="146" r="24" stroke="#D98258" strokeWidth="1.5" />
                       <circle cx="310" cy="146" r="6" fill="#B85D32" />
                     </svg>
-                    <div className="absolute bottom-4 left-4 bg-[#17120F]/90 px-3.5 py-2 text-xs text-[#F5EFE6] border border-[#F5EFE6]/14">
+                    <div className="absolute bottom-4 left-4 rounded-lg bg-[#17120F]/90 px-3.5 py-2 text-xs text-[#F5EFE6] border border-[#F5EFE6]/14">
                       Ward Place · Near Viharamahadevi Park
                     </div>
                   </div>
@@ -170,7 +169,7 @@ export default function ContactPage() {
                     href={salonConfig.mapLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-[#F5EFE6]/30 px-5 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:border-[#F5EFE6] hover:bg-[#F5EFE6]/10"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#F5EFE6]/30 px-5 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:border-[#F5EFE6] hover:bg-[#F5EFE6]/10"
                   >
                     <span>Open in Google Maps</span>
                     <ArrowUpRight aria-hidden="true" className="h-4 w-4" />

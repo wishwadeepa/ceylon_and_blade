@@ -90,7 +90,7 @@ export function ServicesHoverStage() {
                     : { opacity: 0, y: -16, rotate: -6, scale: 0.94 }
                 }
                 transition={{ duration: 0.38, ease: EASE_EDITORIAL }}
-                className="overflow-hidden bg-[#231B16] shadow-[0_24px_48px_rgba(23,18,15,0.22)]"
+                className="overflow-hidden rounded-xl bg-[#231B16] shadow-[0_24px_48px_rgba(23,18,15,0.22)]"
               >
                 <img
                   src={activeMedia.leftImg}
@@ -119,7 +119,7 @@ export function ServicesHoverStage() {
                     : { opacity: 0, y: 16, rotate: 6, scale: 0.94 }
                 }
                 transition={{ duration: 0.38, ease: EASE_EDITORIAL }}
-                className="overflow-hidden bg-[#231B16] shadow-[0_24px_48px_rgba(23,18,15,0.22)]"
+                className="overflow-hidden rounded-xl bg-[#231B16] shadow-[0_24px_48px_rgba(23,18,15,0.22)]"
               >
                 <img
                   src={activeMedia.rightImg}

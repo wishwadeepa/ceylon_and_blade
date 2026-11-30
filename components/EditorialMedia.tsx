@@ -41,7 +41,7 @@ export function EditorialMedia({
         }
         viewport={{ once: true, amount: 0.18 }}
         transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
-        className={`relative w-full overflow-hidden bg-[#231B16] ${aspectRatioClass}`}
+        className={`relative w-full overflow-hidden rounded-xl bg-[#231B16] ${aspectRatioClass}`}
       >
         {!hasError ? (
           <motion.img

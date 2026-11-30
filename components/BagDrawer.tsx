@@ -2,12 +2,13 @@
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useBag } from '@/context/BagContext';
 import { formatLkr, salonConfig } from '@/data/siteConfig';
 
 export function BagDrawer() {
+  const prefersReducedMotion = useReducedMotion();
   const {
     items,
     totalCount,
@@ -70,7 +71,7 @@ export function BagDrawer() {
                 type="button"
                 onClick={closeDrawer}
                 aria-label="Close grooming bag"
-                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-sm border border-[#1A1512]/15 text-[#1A1512] hover:bg-[#1A1512]/5 cursor-pointer"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#1A1512]/15 text-[#1A1512] hover:bg-[#1A1512]/5 cursor-pointer"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -88,68 +89,83 @@ export function BagDrawer() {
                   <Link
                     href="/shop"
                     onClick={closeDrawer}
-                    className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-sm bg-[#17120F] px-5 py-2.5 text-sm font-medium text-[#F5EFE6] hover:bg-[#B85D32] transition-colors"
+                    className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#17120F] px-5 py-2.5 text-sm font-medium text-[#F5EFE6] hover:bg-[#B85D32] transition-colors"
                   >
                     Browse Apothecary
                   </Link>
                 </div>
               ) : (
                 <div className="divide-y divide-[#1A1512]/12">
-                  {items.map(({ product, quantity }) => (
-                    <div key={product.id} className="flex gap-4 py-5 first:pt-0">
-                      <img
-                        src={product.imageUrl}
-                        alt={product.imageAlt}
-                        referrerPolicy="no-referrer"
-                        className="h-20 w-24 shrink-0 bg-[#231B16] object-cover"
-                      />
-                      <div className="flex flex-1 flex-col justify-between">
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <h3 className="font-display text-sm font-semibold text-[#1A1512]">
-                              {product.name}
-                            </h3>
-                            <button
-                              type="button"
-                              onClick={() => removeItem(product.id)}
-                              aria-label={`Remove ${product.name}`}
-                              className="p-1 text-[#62564E] hover:text-[#9E4B24] cursor-pointer"
-                            >
-                              <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                          <p className="mt-0.5 text-xs text-[#62564E]">{product.volumeLabel}</p>
-                        </div>
+                  <AnimatePresence initial={false}>
+                    {items.map(({ product, quantity }, idx) => (
+                      <motion.div
+                        key={product.id}
+                        layout={!prefersReducedMotion}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={
+                          prefersReducedMotion
+                            ? undefined
+                            : { opacity: 0, height: 0, overflow: 'hidden' }
+                        }
+                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      >
+                        <div className={`flex gap-4 ${idx === 0 ? 'pb-5' : 'py-5'}`}>
+                          <img
+                            src={product.imageUrl}
+                            alt={product.imageAlt}
+                            referrerPolicy="no-referrer"
+                            className="h-20 w-24 shrink-0 rounded-xl bg-[#231B16] object-cover"
+                          />
+                          <div className="flex flex-1 flex-col justify-between">
+                            <div>
+                              <div className="flex items-start justify-between gap-2">
+                                <h3 className="font-display text-sm font-semibold text-[#1A1512]">
+                                  {product.name}
+                                </h3>
+                                <button
+                                  type="button"
+                                  onClick={() => removeItem(product.id)}
+                                  aria-label={`Remove ${product.name}`}
+                                  className="p-1 text-[#62564E] hover:text-[#9E4B24] cursor-pointer"
+                                >
+                                  <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                              <p className="mt-0.5 text-xs text-[#62564E]">{product.volumeLabel}</p>
+                            </div>
 
-                        <div className="mt-3 flex items-center justify-between">
-                          <div className="inline-flex items-center border border-[#1A1512]/20">
-                            <button
-                              type="button"
-                              onClick={() => updateQuantity(product.id, -1)}
-                              aria-label={`Decrease quantity of ${product.name}`}
-                              className="inline-flex h-8 w-8 items-center justify-center text-[#1A1512] hover:bg-[#EDE6DA] cursor-pointer"
-                            >
-                              <Minus aria-hidden="true" className="h-3 w-3" />
-                            </button>
-                            <span className="w-8 text-center font-mono text-xs tabular-nums">
-                              {quantity}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => updateQuantity(product.id, 1)}
-                              aria-label={`Increase quantity of ${product.name}`}
-                              className="inline-flex h-8 w-8 items-center justify-center text-[#1A1512] hover:bg-[#EDE6DA] cursor-pointer"
-                            >
-                              <Plus aria-hidden="true" className="h-3 w-3" />
-                            </button>
+                            <div className="mt-3 flex items-center justify-between">
+                              <div className="inline-flex items-center rounded-lg border border-[#1A1512]/20">
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(product.id, -1)}
+                                  aria-label={`Decrease quantity of ${product.name}`}
+                                  className="inline-flex h-8 w-8 items-center justify-center text-[#1A1512] hover:bg-[#EDE6DA] cursor-pointer"
+                                >
+                                  <Minus aria-hidden="true" className="h-3 w-3" />
+                                </button>
+                                <span className="w-8 text-center font-mono text-xs tabular-nums">
+                                  {quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(product.id, 1)}
+                                  aria-label={`Increase quantity of ${product.name}`}
+                                  className="inline-flex h-8 w-8 items-center justify-center text-[#1A1512] hover:bg-[#EDE6DA] cursor-pointer"
+                                >
+                                  <Plus aria-hidden="true" className="h-3 w-3" />
+                                </button>
+                              </div>
+                              <span className="font-mono text-sm font-medium tabular-nums text-[#1A1512]">
+                                {formatLkr(product.priceLkr * quantity)}
+                              </span>
+                            </div>
                           </div>
-                          <span className="font-mono text-sm font-medium tabular-nums text-[#1A1512]">
-                            {formatLkr(product.priceLkr * quantity)}
-                          </span>
                         </div>
-                      </div>
-                    </div>
-                  ))}
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 </div>
               )}
             </div>
@@ -170,7 +186,7 @@ export function BagDrawer() {
                   <Link
                     href="/checkout"
                     onClick={closeDrawer}
-                    className="flex min-h-[44px] w-full items-center justify-center rounded-sm bg-[#B85D32] px-5 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24]"
+                    className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#B85D32] px-5 py-2.5 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24]"
                   >
                     Proceed to Checkout
                   </Link>

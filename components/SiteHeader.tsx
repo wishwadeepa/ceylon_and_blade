@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { salonConfig } from '@/data/siteConfig';
 import { useBag } from '@/context/BagContext';
@@ -13,6 +13,7 @@ export function SiteHeader() {
   const isHome = pathname === '/';
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
   const { totalCount, openDrawer } = useBag();
 
   useEffect(() => {
@@ -107,7 +108,7 @@ export function SiteHeader() {
                 aria-label={`Open grooming bag with ${totalCount} ${
                   totalCount === 1 ? 'item' : 'items'
                 }`}
-                className={`relative inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
+                className={`relative inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
                   darkHeader
                     ? 'border-[#F5EFE6]/25 text-[#F5EFE6] hover:border-[#F5EFE6]'
                     : 'border-[#1A1512]/20 text-[#1A1512] hover:border-[#1A1512]'
@@ -115,13 +116,25 @@ export function SiteHeader() {
               >
                 <ShoppingBag aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>Bag</span>
-                <span className="font-mono tabular-nums">({totalCount})</span>
+                <motion.span
+                  key={totalCount}
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { scale: 1.3, color: '#D98258' }
+                  }
+                  animate={{ scale: 1, color: 'currentColor' }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                  className="inline-block font-mono tabular-nums"
+                >
+                  ({totalCount})
+                </motion.span>
               </button>
             )}
 
             <Link
               href="/book"
-              className="hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-sm bg-[#B85D32] px-4 py-2 text-xs font-medium tracking-wide text-[#F5EFE6] whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[#9E4B24] active:scale-[0.985]"
+              className="hidden sm:inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#B85D32] px-4 py-2 text-xs font-medium tracking-wide text-[#F5EFE6] whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-[#9E4B24] active:scale-[0.985]"
             >
               Book Appointment
             </Link>
@@ -132,7 +145,7 @@ export function SiteHeader() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-drawer"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-sm border md:hidden cursor-pointer transition-colors ${
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border md:hidden cursor-pointer transition-colors ${
                 darkHeader
                   ? 'border-[#F5EFE6]/25 text-[#F5EFE6] hover:bg-[#F5EFE6]/10'
                   : 'border-[#1A1512]/15 text-[#1A1512] hover:bg-[#1A1512]/5'
@@ -192,7 +205,7 @@ export function SiteHeader() {
             <div className="mt-8 space-y-5 border-t border-[#1A1512]/12 pt-6">
               <Link
                 href="/book"
-                className="flex min-h-[48px] w-full items-center justify-center rounded-sm bg-[#B85D32] px-6 py-3 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24]"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#B85D32] px-6 py-3 text-sm font-medium text-[#F5EFE6] transition-colors hover:bg-[#9E4B24]"
               >
                 Book Appointment
               </Link>

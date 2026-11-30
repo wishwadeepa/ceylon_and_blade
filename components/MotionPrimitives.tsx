@@ -59,28 +59,53 @@ export function SplitTextReveal({
     return <Tag className={className}>{lines.join(' ')}</Tag>;
   }
 
+  if (immediate) {
+    return (
+      <Tag className={className}>
+        {lines.map((line, idx) => (
+          <motion.span
+            key={`${line}-${idx}`}
+            className="block will-change-transform"
+            initial={{ y: 12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{
+              duration: 0.5,
+              delay: delay + idx * 0.08,
+              ease: EASE_EDITORIAL,
+            }}
+          >
+            {line}
+          </motion.span>
+        ))}
+      </Tag>
+    );
+  }
+
   return (
     <Tag className={className}>
       {lines.map((line, idx) => (
-        <span key={`${line}-${idx}`} className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
+        <motion.span
+          key={`${line}-${idx}`}
+          className="block overflow-hidden pb-[0.06em] -mb-[0.06em]"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+        >
           <motion.span
             className="block will-change-transform"
-            initial={{ y: '108%', opacity: 0.2 }}
-            {...(immediate
-              ? { animate: { y: '0%', opacity: 1 } }
-              : {
-                  whileInView: { y: '0%', opacity: 1 },
-                  viewport: { once: true, amount: 0.3 },
-                })}
+            variants={{
+              hidden: { y: '100%', opacity: 0 },
+              visible: { y: '0%', opacity: 1 },
+            }}
             transition={{
-              duration: 0.78,
+              duration: 0.65,
               delay: delay + idx * 0.085,
               ease: EASE_EDITORIAL,
             }}
           >
             {line}
           </motion.span>
-        </span>
+        </motion.span>
       ))}
     </Tag>
   );
@@ -172,7 +197,7 @@ export function ParallaxFrame({
         }
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.9, ease: EASE_EDITORIAL }}
-        className={`relative w-full overflow-hidden bg-[#231B16] ${aspectRatioClass}`}
+        className={`relative w-full overflow-hidden rounded-xl bg-[#231B16] ${aspectRatioClass}`}
       >
         {!hasError ? (
           <motion.img

@@ -8,8 +8,7 @@ export default function NotFound() {
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
         <SectionHeading
           as="h1"
-          kicker="404 · Page Not Found"
-          title="This chair is unoccupied."
+          title="404 — Unoccupied Chair."
           description="The page you requested could not be found. Return to the Ceylon & Blade studio or schedule an appointment directly."
         />
         <div className="mt-8 flex flex-wrap gap-4">

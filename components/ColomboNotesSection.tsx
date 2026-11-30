@@ -102,7 +102,7 @@ export function ColomboNotesSection() {
                 }}
                 whileHover={prefersReducedMotion ? undefined : { rotate: 0, y: -4 }}
                 transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
-                className="flex flex-col justify-between border border-[#1A1512]/15 bg-[#F7F3EC] p-6 shadow-sm will-change-transform"
+                className="flex flex-col justify-between rounded-xl border border-[#1A1512]/15 bg-[#F7F3EC] p-6 shadow-sm will-change-transform"
               >
                 <p className="text-sm leading-relaxed text-[#1A1512]">
                   &ldquo;{note.quote}&rdquo;

@@ -35,7 +35,7 @@ export const salonConfig: SalonConfig = {
   ],
   hero: {
     locationLabel: 'Colombo, Sri Lanka',
-    headline: 'Precision craft for hair and beard.',
+    headline: 'Modern barbering, fades & shaves.',
     supportingText:
       'Unhurried scissor tailoring, disciplined clipper fades, and steamed hot-towel shaves inside our quiet Ward Place studio.',
     primaryCtaLabel: 'Book Appointment',

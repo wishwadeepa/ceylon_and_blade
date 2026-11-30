@@ -73,8 +73,8 @@ export function HeroSection({ config = salonConfig.hero }: HeroSectionProps) {
 
   // Split headline gracefully into balanced editorial lines
   const headlineLines =
-    config.headline === 'Precision craft for hair and beard.'
-      ? ['Precision craft', 'for hair and beard.']
+    config.headline === 'Modern barbering, fades & shaves.'
+      ? ['Modern barbering,', 'fades & shaves.']
       : [config.headline];
 
   return (

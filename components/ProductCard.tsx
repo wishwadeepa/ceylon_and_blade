@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Check, Plus, Scissors } from 'lucide-react';
 import type { ProductItem } from '@/data/types';
 import { formatLkr } from '@/data/siteConfig';
@@ -62,7 +62,7 @@ export function ProductCard({
           }
           viewport={{ once: true, amount: 0.16 }}
           transition={{ duration: 0.8, ease: EASE_EDITORIAL }}
-          className="relative aspect-[4/3] w-full overflow-hidden bg-[#231B16]"
+          className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#231B16]"
         >
           {!imgError ? (
             <motion.img
@@ -115,34 +115,56 @@ export function ProductCard({
           type="button"
           onClick={handleAdd}
           disabled={!product.inStock}
-          className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-sm px-4 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985] cursor-pointer ${
+          className={`inline-flex min-h-[42px] items-center justify-center rounded-xl px-4 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.985] cursor-pointer ${
             justAdded
               ? 'bg-[#231B16] text-[#F5EFE6]'
               : 'bg-[#17120F] text-[#F5EFE6] hover:bg-[#B85D32]'
           }`}
         >
-          {justAdded ? (
-            <>
-              <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#D98258]" />
-              <span>Added to Bag</span>
-            </>
-          ) : (
-            <>
-              <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Add to Bag</span>
-            </>
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            {justAdded ? (
+              <motion.span
+                key="added"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
+                className="inline-flex items-center gap-2"
+              >
+                <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#D98258]" />
+                <span>Added to Bag</span>
+              </motion.span>
+            ) : (
+              <motion.span
+                key="add"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
+                className="inline-flex items-center gap-2"
+              >
+                <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+                <span>Add to Bag</span>
+              </motion.span>
+            )}
+          </AnimatePresence>
         </button>
 
-        {justAdded && (
-          <button
-            type="button"
-            onClick={openDrawer}
-            className="text-xs font-medium text-[#9E4B24] underline underline-offset-4 hover:text-[#1A1512] cursor-pointer whitespace-nowrap"
-          >
-            View Bag
-          </button>
-        )}
+        <AnimatePresence>
+          {justAdded && (
+            <motion.button
+              type="button"
+              onClick={openDrawer}
+              initial={prefersReducedMotion ? false : { opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, x: -6 }}
+              transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+              className="text-xs font-medium text-[#9E4B24] underline underline-offset-4 hover:text-[#1A1512] cursor-pointer whitespace-nowrap"
+            >
+              View Bag
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
     </motion.article>
   );

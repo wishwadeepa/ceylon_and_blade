@@ -14,14 +14,13 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <div className="bg-[#F7F3EC] text-[#1A1512]">
-      <section className="border-b border-[#1A1512]/12 py-16 sm:py-20">
+      <section className="border-b border-[#1A1512]/12 py-12 sm:py-14">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
               as="h1"
-              kicker="Services & Rates"
-              title="Precision barbering, unhurried by design."
-              description="Every service includes a tailored consultation, wash or steamed towel refresh, and lightweight matte finish. Sample pricing shown in Sri Lankan Rupees (LKR)."
+              title="What we do."
+              description="Precision barbering, unhurried by design. Every service includes a tailored consultation, wash or steamed towel refresh, and lightweight matte finish in Sri Lankan Rupees (LKR)."
             />
             <div className="shrink-0">
               <ActionButton href="/book" variant="copper" size="lg" withArrow>

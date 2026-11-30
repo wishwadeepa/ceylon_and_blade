@@ -15,13 +15,12 @@ export default function CheckoutPage() {
     <div className="bg-[#F7F3EC] text-[#1A1512]">
       <KineticBanner text="APOTHECARY CHECKOUT · COLOMBO 07 · WARD PLACE · " />
 
-      <section className="border-b border-[#1A1512]/12 py-12 sm:py-16">
+      <section className="border-b border-[#1A1512]/12 py-10 sm:py-12">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <SectionHeading
             as="h1"
-            kicker="Grooming Goods"
-            title="Shop checkout."
-            description="Choose card payment (3% processing fee), zero-fee in-shop pickup on Ward Place, or cash on delivery across Colombo."
+            title="Shop Checkout."
+            description="Choose card payment (3% processing fee), zero-fee in-shop pickup on Ward Place, or cash on delivery across Sri Lanka."
           />
         </div>
       </section>

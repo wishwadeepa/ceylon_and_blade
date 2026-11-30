@@ -148,7 +148,7 @@ export default function HomePage() {
       {/* 11. Location, Opening Hours & Final Booking CTA */}
       <section className="bg-[#F7F3EC] py-20 lg:py-24">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-          <RevealBlock className="grid grid-cols-1 gap-10 border border-[#1A1512]/15 bg-[#EDE6DA]/45 p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
+          <RevealBlock className="grid grid-cols-1 gap-10 rounded-xl border border-[#1A1512]/15 bg-[#EDE6DA]/45 p-8 sm:p-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <SectionHeading
                 kicker={salonConfig.cityLabel}
