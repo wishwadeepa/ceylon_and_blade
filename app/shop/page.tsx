@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 export default function ShopPage() {
   return (
     <div className="bg-[#F7F3EC] text-[#1A1512]">
-      <section className="border-b border-[#1A1512]/12 py-12 sm:py-14">
+      <section className="border-b border-[#1A1512]/12 py-14 sm:py-16">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
               as="h1"
               title="Buy yourself a gift."
-              description="Small-batch grooming goods formulated for daily use in Sri Lanka's coastal climate. Add items to your bag and check out with card payment, in-shop pickup, or cash on delivery."
+              description="Small-batch grooming essentials for daily use. Choose delivery or studio pickup at checkout."
             />
             <div className="shrink-0">
               <ActionButton href="/book" variant="copper" size="lg" withArrow>
@@ -30,7 +30,7 @@ export default function ShopPage() {
         </div>
       </section>
 
-      <section className="py-14 sm:py-20">
+      <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <ShopCatalog />
         </div>

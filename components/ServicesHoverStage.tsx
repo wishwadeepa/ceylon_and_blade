@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import { servicesData } from '@/data/services';
 import { formatLkr } from '@/data/siteConfig';
 import { ActionButton } from './ActionButton';
+import { useMobileCenterActive } from './useMobileCenterActive';
 
 const SERVICE_MEDIA_MAP: Record<
   string,
@@ -49,7 +50,13 @@ const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 export function ServicesHoverStage() {
   const showcaseServices = servicesData.slice(0, 5);
   const [activeId, setActiveId] = useState<string>(showcaseServices[0].id);
+  const serviceListRef = useRef<HTMLDivElement>(null);
+  const mobileActiveId = useMobileCenterActive(serviceListRef);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (mobileActiveId) setActiveId(mobileActiveId);
+  }, [mobileActiveId]);
 
   const activeMedia =
     SERVICE_MEDIA_MAP[activeId] ?? SERVICE_MEDIA_MAP['svc-tailored-cut'];
@@ -132,12 +139,13 @@ export function ServicesHoverStage() {
           </div>
 
           {/* Interactive Service Rows */}
-          <div className="mx-auto max-w-[780px] divide-y divide-[#1A1512]/12 border-y border-[#1A1512]/12">
+          <div ref={serviceListRef} className="mx-auto max-w-[780px] divide-y divide-[#1A1512]/12 border-y border-[#1A1512]/12">
             {showcaseServices.map((svc, idx) => {
               const isActive = activeId === svc.id;
               return (
                 <div
                   key={svc.id}
+                  data-center-active-id={svc.id}
                   onMouseEnter={() => setActiveId(svc.id)}
                   onFocus={() => setActiveId(svc.id)}
                   className="relative"

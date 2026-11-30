@@ -23,17 +23,17 @@ export default function BookPage() {
     <div className="bg-[#F7F3EC] text-[#1A1512]">
       <KineticBanner text="BOOK A SESSION · COLOMBO 07 · WARD PLACE · " />
 
-      <section className="border-b border-[#1A1512]/12 py-10 sm:py-12">
+      <section className="border-b border-[#1A1512]/12 py-12 sm:py-16">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <SectionHeading
             as="h1"
             title="Pull up a chair."
-            description="Select your services, preferred barber, date, and open time window below. No account required—this interactive flow ends with a demo confirmation."
+            description="Choose your services, barber, and appointment time below. No account required."
           />
         </div>
       </section>
 
-      <section className="py-12 sm:py-16">
+      <section className="py-14 sm:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <Suspense fallback={<BookingFallback />}>
             <BookingWizard />

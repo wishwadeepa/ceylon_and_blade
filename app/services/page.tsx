@@ -14,13 +14,13 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <div className="bg-[#F7F3EC] text-[#1A1512]">
-      <section className="border-b border-[#1A1512]/12 py-12 sm:py-14">
+      <section className="border-b border-[#1A1512]/12 py-14 sm:py-16">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
               as="h1"
               title="What we do."
-              description="Precision barbering, unhurried by design. Every service includes a tailored consultation, wash or steamed towel refresh, and lightweight matte finish in Sri Lankan Rupees (LKR)."
+              description="Precision cuts, fades, shaves, and beard care, tailored to your style. Compare durations and prices below, then book your chair."
             />
             <div className="shrink-0">
               <ActionButton href="/book" variant="copper" size="lg" withArrow>
@@ -31,13 +31,13 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="py-14 sm:py-20">
+      <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <ServicesExplorer />
         </div>
       </section>
 
-      <section className="bg-[#17120F] py-16 text-[#F5EFE6] sm:py-20">
+      <section className="bg-[#17120F] py-14 text-[#F5EFE6] sm:py-16">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <RevealBlock className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
             <div className="max-w-xl">

@@ -1159,13 +1159,13 @@ export function CheckoutForm() {
             {isSubmitting ? (
               <>
                 <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                <span>Recording Demo Order…</span>
+                <span>Recording Order…</span>
               </>
             ) : (
               <>
                 <span>
                   {method === 'card'
-                    ? `Complete Demo Card Order · ${formatLkr(grandTotalLkr)}`
+                    ? `Complete Card Order · ${formatLkr(grandTotalLkr)}`
                     : method === 'pickup'
                       ? `Reserve for Pickup · ${formatLkr(grandTotalLkr)}`
                       : `Place Cash on Delivery Order · ${formatLkr(grandTotalLkr)}`}

@@ -13,19 +13,19 @@ export const metadata: Metadata = {
 export default function CheckoutPage() {
   return (
     <div className="bg-[#F7F3EC] text-[#1A1512]">
-      <KineticBanner text="APOTHECARY CHECKOUT · COLOMBO 07 · WARD PLACE · " />
+      <KineticBanner text="YOUR ORDER, CONSIDERED · COLOMBO 07 · WARD PLACE · " />
 
-      <section className="border-b border-[#1A1512]/12 py-10 sm:py-12">
+      <section className="border-b border-[#1A1512]/12 py-12 sm:py-16">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <SectionHeading
             as="h1"
             title="Shop Checkout."
-            description="Choose card payment (3% processing fee), zero-fee in-shop pickup on Ward Place, or cash on delivery across Sri Lanka."
+            description="Choose payment and delivery options below. Your total updates before you place the order."
           />
         </div>
       </section>
 
-      <section className="py-12 sm:py-16">
+      <section className="py-14 sm:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <CheckoutForm />
         </div>
